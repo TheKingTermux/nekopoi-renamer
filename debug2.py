@@ -46,6 +46,7 @@ class C:
     FILTER_DUPLICATE = "\033[38;5;220m" # duplikat biasa
     FILTER_MOVED = "\033[38;5;118m"     # dipindah ke Real
     FILTER_AUTHOR = "\033[38;5;112m"    # author baru
+    FILTER_WHATSAPP = "\033[38;5;87m"   # WhatsApp Video
 
     # Warna terang yang sebelumnya sudah digunakan skrip.
     RED = "\033[91m"
@@ -217,6 +218,7 @@ author_count = 0
 english_count = 0
 cosplay_count = 0
 special_tag_count = 0
+whatsapp_video_count = 0
 
 # ==============================
 # CLEANING FUNCTIONS
@@ -660,8 +662,9 @@ dup_folder = os.path.join(BASE_DIR, "_DUPLICATE")
 dup_large_folder = os.path.join(dup_folder, "Large")
 lainnya_folder = os.path.join(BASE_DIR, "Lainnya")
 english_folder = os.path.join(BASE_DIR, "English")
+whatsapp_video_folder = os.path.join(lainnya_folder, "WhatsApp Video")
 
-for folder in [real_folder, cosplay_folder, dup_folder, dup_large_folder, lainnya_folder, english_folder]:
+for folder in [real_folder, cosplay_folder, dup_folder, dup_large_folder, lainnya_folder, english_folder, whatsapp_video_folder]:
     os.makedirs(folder, exist_ok=True)
     
 LARGE_DUP_SIZE = 150 * 1024 * 1024  # 150 MB
@@ -829,6 +832,18 @@ for file in os.listdir(BASE_DIR):
         print(f"{special_color}[HASHTAG KHUSUS]{C.RESET} {file} -> {relative_folder}/")
         write_log(f"[HASHTAG KHUSUS] {file} -> {relative_folder}/")
         special_tag_count += 1
+
+        if not DRY_RUN:
+            safe_move(old_path, destination)
+        continue
+
+    # File yang diawali "WhatsApp Video" (contoh: WhatsApp Video 2026-05-02 at 20.15.08.mp4)
+    # dipisahkan ke folder WhatsApp Video sebelum bypass hashtag umum dan filter lain.
+    if re.match(r"(?i)^WhatsApp Video(?:\s|$)", file):
+        destination = os.path.join(whatsapp_video_folder, file)
+        print(f"{C.FILTER_WHATSAPP}[WHATSAPP VIDEO]{C.RESET} {file} -> Lainnya/WhatsApp Video/")
+        write_log(f"[WHATSAPP VIDEO] {file} -> Lainnya/WhatsApp Video/")
+        whatsapp_video_count += 1
 
         if not DRY_RUN:
             safe_move(old_path, destination)
@@ -1013,6 +1028,7 @@ write_log(f"TETAP        : {tetap_count}")
 write_log(f"ENGLISH      : {english_count}")
 write_log(f"COSPLAY      : {cosplay_count}")
 write_log(f"HASHTAG KHUSUS: {special_tag_count}")
+write_log(f"WHATSAPP VIDEO: {whatsapp_video_count}")
 write_log("=" * 60)
 
 # ==============================
@@ -1046,4 +1062,5 @@ print(f"{C.BLUE}• Tetap{C.RESET}        : {tetap_count}")
 print(f"{C.GREEN}• English{C.RESET}      : {english_count}")
 print(f"{C.MAGENTA}• Cosplay{C.RESET}      : {cosplay_count}")
 print(f"{C.MAGENTA}• Hashtag khusus{C.RESET}: {special_tag_count}")
+print(f"{C.FILTER_WHATSAPP}• WhatsApp Video{C.RESET}: {whatsapp_video_count}")
 print("=================================")
