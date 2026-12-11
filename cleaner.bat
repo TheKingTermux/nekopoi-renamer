@@ -9,19 +9,21 @@ echo "           CLEANER By TheKingTermux~ 💕"
 echo "====================================================="
 echo ""
 echo "Pilih 1 untuk Python (Main Script)"
-echo "Pilih 2 untuk Python (Cleaner | Deprecated)"
-echo "pilih 3 untuk Powershell (Deprecated)"
-echo "Pilih 4 untuk Keluar"
-echo "Pilih 5 untuk menginstall Python"
+echo "Pilih 2 untuk Python (Debug Only Script)"
+echo "Pilih 3 untuk Python (Cleaner | Deprecated)"
+echo "pilih 4 untuk Powershell (Deprecated)"
+echo "Pilih 5 untuk Keluar"
+echo "Pilih 6 untuk menginstall Python"
 
 echo:
-set /p pil= Masukkan Pilihan Anda [1-5] : 
+set /p pil= Masukkan Pilihan Anda [1-6] : 
 
 if "%pil%"=="1" goto RunStable
-if "%pil%"=="2" goto RunCleaner
-if "%pil%"=="3" goto RunDeprecated
-if "%pil%"=="4" goto Exit
-if "%pil%"=="5" goto Python
+if "%pil%"=="2" goto RunDebug
+if "%pil%"=="3" goto RunCleaner
+if "%pil%"=="4" goto RunDeprecated
+if "%pil%"=="5" goto Exit
+if "%pil%"=="6" goto Python
 goto MainMenu
 
 :RunStable
@@ -31,6 +33,32 @@ cls
 call :InstallReq
 cls
 python debug.py
+pause
+echo -------------------------
+echo [Y] Run again |  [N] Back
+echo -------------------------
+set /p ulang= Choose [Y/N]: 
+if /I "%ulang%"=="Y" goto RunStable
+if /I "%ulang%"=="N" goto MainMenu
+goto MainMenu
+
+:RunDebug
+echo "Script ini hanya digunakan untuk debug, tidak mengubah nama file apapun, hanya menampilkan preview hasil akhir dari Main Script"
+echo "Pilih 1 untuk Lanjut, Pilih 2 untuk Kembali"
+
+echo:
+set /p pildebug= Masukkan Pilihan Anda [1-2] : 
+
+if "%pildebug%"=="1" goto RunDebugFix
+if "%pildebug%"=="2" goto MainMenu
+
+:RunDebugFix
+cls
+call :CheckPython
+cls
+call :InstallReq
+cls
+python debug2.py
 pause
 echo -------------------------
 echo [Y] Run again |  [N] Back
