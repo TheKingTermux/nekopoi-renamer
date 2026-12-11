@@ -30,6 +30,8 @@ class C:
     TAG_FUNFACT = "\033[38;5;46m"       # hijau terang
     TAG_TIKTOK_HOT = "\033[38;5;33m"    # biru tua untuk kombinasi
     TAG_DOUYIN_HOT = "\033[38;5;214m"   # kuning-oranye untuk kombinasi
+    TAG_VTUBER = "\033[38;5;165m"       # ungu untuk VTuber
+    TAG_VTUBER_HOT = "\033[38;5;177m"   # ungu muda untuk VTuber + Hot
 
     # Palet khusus FILTER NON-HASHTAG: sengaja berbeda dari warna TAG_* di atas.
     FILTER_HASHTAG = "\033[38;5;244m"   # hashtag umum
@@ -733,7 +735,7 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|genshinimpact|meme|funfact)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|meme|funfact)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
@@ -750,15 +752,20 @@ for file in os.listdir(BASE_DIR):
         elif "douyin" in special_tags and "hot" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Douyin", "Hot")
             special_color = C.TAG_DOUYIN_HOT
-        # 3) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
+        # 3) #vtuber + #hot -> Vtuber/Hot.
+        elif "vtuber" in special_tags and "hot" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "VTuber", "Hot")
+            special_color = C.TAG_VTUBER_HOT
+        # 4) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
         elif "cosplay" in special_tags or "cosplayer" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Cosplay")
             special_color = C.TAG_COSPLAY
             if "hot" in special_tags:
                 special_folder = os.path.join(special_folder, "Hot")
-        # 4) Tag tunggal berikutnya mengikuti urutan ini:
+        # 5) Tag tunggal berikutnya mengikuti urutan ini:
         #    #hot -> Hot, #tiktok -> TikTok, #douyin -> Douyin,
-        #    #genshinimpact -> Genshin Impact, #meme -> Meme, #funfact -> Fun Fact.
+        #    #vtuber -> Vtuber, #genshinimpact -> Genshin Impact,
+        #    #meme -> Meme, #funfact -> Fun Fact.
         elif "hot" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Hot")
             special_color = C.TAG_HOT
@@ -768,6 +775,9 @@ for file in os.listdir(BASE_DIR):
         elif "douyin" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Douyin")
             special_color = C.TAG_DOUYIN
+        elif "vtuber" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "VTuber")
+            special_color = C.TAG_VTUBER
         elif "genshinimpact" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Genshin Impact")
             special_color = C.TAG_GENSHIN
