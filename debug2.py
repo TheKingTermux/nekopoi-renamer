@@ -92,75 +92,43 @@ write_log("=" * 60)
 
 # Fungsi untuk mendapatkan semua emoji
 def contains_emoji(text):
-    emoji_pattern = re.compile(
-        "["
-        # Emoticon
-        "\U0001F600-\U0001F64F"
-        # Miscellaneous Symbols & Pictographs
-        "\U0001F300-\U0001F5FF"
-        # Transport & Map
-        "\U0001F680-\U0001F6FF"
-        # Alchemical Symbols
-        "\U0001F700-\U0001F77F"
-        # Geometric Shapes Extended
-        "\U0001F780-\U0001F7FF"
-        # Supplemental Arrows-C
-        "\U0001F800-\U0001F8FF"
-        # Supplemental Symbols & Pictographs
-        "\U0001F900-\U0001F9FF"
-        # Symbols & Pictographs Extended-A
-        "\U0001FA00-\U0001FA6F"
-        "\U0001FA70-\U0001FAFF"
+    # Pemeriksaan dilakukan berdasarkan kode Unicode, bukan regex rentang karakter.
+    # Ini menghindari peringatan CodeQL tentang rentang regex yang dianggap terlalu luas.
+    emoji_ranges = [
+        (0x1F600, 0x1F64F),  # Emoticon
+        (0x1F300, 0x1F5FF),  # Miscellaneous Symbols & Pictographs
+        (0x1F680, 0x1F6FF),  # Transport & Map
+        (0x1F700, 0x1F77F),  # Alchemical Symbols
+        (0x1F780, 0x1F7FF),  # Geometric Shapes Extended
+        (0x1F800, 0x1F8FF),  # Supplemental Arrows-C
+        (0x1F900, 0x1F9FF),  # Supplemental Symbols & Pictographs
+        (0x1FA00, 0x1FA6F),  # Symbols & Pictographs Extended-A
+        (0x1FA70, 0x1FAFF),  # Symbols & Pictographs Extended-A
+        (0x2700, 0x27BF),    # Dingbats
+        (0x2600, 0x26FF),    # Miscellaneous Symbols
+        (0x2300, 0x23FF),    # Miscellaneous Technical
+        (0x2B00, 0x2BFF),    # Supplemental Symbols and Arrows
+        (0x1F100, 0x1F1FF),  # Enclosed Alphanumeric Supplement
+        (0x1F200, 0x1F2FF),  # Enclosed Ideographic Supplement
+        (0x1F000, 0x1F0FF),  # Mahjong / Playing Cards
+        (0x1F1E6, 0x1F1FF),  # Regional Indicator Symbols (bendera)
+    ]
+    # Simbol tunggal tambahan yang sebelumnya ikut dikenali oleh regex.
+    emoji_codepoints = {
+        0x200D,  # Zero Width Joiner
+        0xFE0F,  # Variation Selector-16
+        0x20E3,  # Combining Enclosing Keycap
+        0x00A9, 0x00AE, 0x2122,  # ©, ®, ™
+        0x2764, 0x2665, 0x2661, 0x2605, 0x2606,  # hati dan bintang
+    }
 
-        # Dingbats
-        "\u2700-\u27BF"
-
-        # Miscellaneous Symbols
-        "\u2600-\u26FF"
-
-        # Miscellaneous Technical
-        "\u2300-\u23FF"
-
-        # Supplemental Symbols and Arrows
-        "\u2B00-\u2BFF"
-
-        # Enclosed Alphanumeric Supplement
-        "\U0001F100-\U0001F1FF"
-
-        # Enclosed Ideographic Supplement
-        "\U0001F200-\U0001F2FF"
-
-        # Mahjong / Playing Cards
-        "\U0001F000-\U0001F0FF"
-
-        # Regional Indicator Symbols (🇮🇩 🇯🇵 dll)
-        "\U0001F1E6-\U0001F1FF"
-
-        # Zero Width Joiner / Variation Selector
-        "\u200D"
-        "\uFE0F"
-
-        # Keycap / combining
-        "\u20E3"
-
-        # © ® ™
-        "\u00A9"
-        "\u00AE"
-        "\u2122"
-
-        # Hearts / stars / miscellaneous symbols
-        "\u2764"
-        "\u2665"
-        "\u2661"
-        "\u2605"
-        "\u2606"
-
-        "]+",
-        flags=re.UNICODE
+    # True jika setidaknya satu karakter berada dalam salah satu rentang/simbol di atas.
+    return any(
+        ord(char) in emoji_codepoints
+        or any(start <= ord(char) <= end for start, end in emoji_ranges)
+        for char in text
     )
 
-    return bool(emoji_pattern.search(text))
-    
 # ==============================
 # LOAD FILES
 # ==============================
@@ -221,6 +189,7 @@ tetap_count = 0
 author_count = 0
 english_count = 0
 cosplay_count = 0
+special_tag_count = 0
 
 # ==============================
 # CLEANING FUNCTIONS
@@ -736,7 +705,43 @@ for file in os.listdir(BASE_DIR):
     temp_config = temp_reso or temp_code
     
     # ==============================
-    # HARD BYPASS HASHTAG
+    # PRIORITAS HASHTAG KHUSUS
+    # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
+    # ==============================
+    special_tags = set(re.findall(
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|genshinimpact)(?![a-z0-9_])',
+        file
+    ))
+    special_tags = {tag.lower() for tag in special_tags}
+
+    special_folder = None
+    if special_tags:
+        if "cosplay" in special_tags or "cosplayer" in special_tags:
+            # Jika ada #hot sekaligus #cosplay/#cosplayer: Cosplay/Hot.
+            special_folder = os.path.join(BASE_DIR, "Cosplay")
+            if "hot" in special_tags:
+                special_folder = os.path.join(special_folder, "Hot")
+        elif "hot" in special_tags:
+            special_folder = os.path.join(BASE_DIR, "Hot")
+        elif "tiktok" in special_tags:
+            special_folder = os.path.join(BASE_DIR, "TikTok")
+        elif "genshinimpact" in special_tags:
+            special_folder = os.path.join(BASE_DIR, "Genshin Impact")
+
+    if special_folder:
+        os.makedirs(special_folder, exist_ok=True)
+        destination = os.path.join(special_folder, file)
+        relative_folder = os.path.relpath(special_folder, BASE_DIR)
+        print(f"{C.MAGENTA}[HASHTAG KHUSUS]{C.RESET} {file} -> {relative_folder}/")
+        write_log(f"[HASHTAG KHUSUS] {file} -> {relative_folder}/")
+        special_tag_count += 1
+
+        if not DRY_RUN:
+            safe_move(old_path, destination)
+        continue
+
+    # ==============================
+    # HARD BYPASS HASHTAG BIASA
     # ==============================
     if has_hashtag:
         destination = os.path.join(lainnya_folder, file)
@@ -849,37 +854,55 @@ for file in os.listdir(BASE_DIR):
         skip_clean_count += 1
 
     # === MOVE LOGIC ===
+    # Memilih lokasi akhir: duplikat diproses dulu, kemudian file berkode,
+    # sementara file yang tidak memenuhi keduanya dibiarkan di folder kerja.
     if is_duplicate:
+        # Pada dry run file belum di-rename; pada mode nyata gunakan new_path
+        # hanya bila nama berubah dan proses rename sudah memindahkan file ke sana.
         current_path = new_path if (not DRY_RUN and new_name != file) else old_path
+        # Ukuran menentukan apakah duplikat masuk folder biasa atau subfolder Large.
         file_size = os.path.getsize(current_path)
         if file_size >= LARGE_DUP_SIZE:
+            # Duplikat sebesar atau lebih besar dari ambang batas diarahkan ke Large.
             destination = os.path.join(dup_large_folder, new_name)
             print(f"{C.PINK}[LARGE DUPLICATE]{C.RESET} {new_name} -> _DUPLICATE/Large/")
             write_log(f"[LARGE DUPLICATE] {new_name} -> _DUPLICATE/Large/")
+            # Tambahkan satu ke jumlah duplikat yang ditemukan.
             duplicate_move_count += 1
         else:
+            # Duplikat yang lebih kecil dari ambang masuk ke _DUPLICATE biasa.
             destination = os.path.join(dup_folder, new_name)
             print(f"{C.YELLOW}[DUPLICATE]{C.RESET} {new_name} -> _DUPLICATE/")
             write_log(f"[DUPLICATE] {new_name} -> _DUPLICATE/")
             duplicate_move_count += 1
             
+        # DRY_RUN=True hanya menampilkan dan mencatat rencana, tanpa memindahkan file.
         if not DRY_RUN:
+            # Pindahkan file dan hindari menimpa file lain yang namanya sama.
             safe_move(new_path, destination)
 
     elif code:
+        # Jika bukan duplikat tetapi kode video berhasil dikenali, masukkan ke Real/.
         destination = os.path.join(real_folder, new_name)
         print(f"{C.CYAN}[MOVED]{C.RESET} {new_name} -> Real/")
         write_log(f"[MOVED] {new_name} -> Real/")
+        # Perbarui jumlah file yang dikategorikan sebagai Real.
         real_count += 1
         
+        # Pindahkan sungguhan hanya jika mode dry run dimatikan.
         if not DRY_RUN:
             safe_move(new_path, destination)
 
     else:
+        # Jika bukan duplikat dan tidak memiliki kode, jangan pindahkan ke folder lain.
+        # Tetap hitung agar file yang dibiarkan terlihat pada ringkasan.
         tetap_count += 1
 
+    # Tambahkan judul baru ke registry hanya bila belum pernah tercatat.
     if title_key_lower not in seen_titles_lower:
+        # Simpan judul dengan kapitalisasi aslinya untuk ditulis ke judul.txt.
         existing_titles.append(title_key)
+        # Simpan juga versi lowercase untuk pencarian duplikat yang case-insensitive.
         seen_titles_lower.add(title_key_lower)
         
 write_log("=" * 60)
@@ -895,12 +918,14 @@ write_log(f"DUPLICATES   : {duplicate_move_count}")
 write_log(f"TETAP        : {tetap_count}")
 write_log(f"ENGLISH      : {english_count}")
 write_log(f"COSPLAY      : {cosplay_count}")
+write_log(f"HASHTAG KHUSUS: {special_tag_count}")
 write_log("=" * 60)
 
 # ==============================
 # SAVE REGISTRY
 # ==============================
 
+# Registry judul hanya ditulis pada mode nyata; dry run tidak mengubah judul.txt.
 if not DRY_RUN:
     sorted_titles = sorted(existing_titles, key=lambda x: x.lower())
 
@@ -926,4 +951,5 @@ print(f"{C.RED}⇲ Duplicate{C.RESET}    : {duplicate_move_count}")
 print(f"{C.BLUE}• Tetap{C.RESET}        : {tetap_count}")
 print(f"{C.GREEN}• English{C.RESET}      : {english_count}")
 print(f"{C.MAGENTA}• Cosplay{C.RESET}      : {cosplay_count}")
+print(f"{C.MAGENTA}• Hashtag khusus{C.RESET}: {special_tag_count}")
 print("=================================")
