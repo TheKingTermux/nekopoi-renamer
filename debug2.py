@@ -709,27 +709,32 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|genshinimpact)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|genshinimpact|meme)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
 
     special_folder = None
     if special_tags:
+        # URUTAN PRIORITAS: aturan kombinasi lebih dulu, lalu kategori tunggal.
+        # 1) #tiktok + #hot -> TikTok/Hot.
         if "tiktok" in special_tags and "hot" in special_tags:
-            # Kombinasi #tiktok dan #hot masuk ke subfolder TikTok/Hot.
             special_folder = os.path.join(BASE_DIR, "TikTok", "Hot")
+        # 2) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
         elif "cosplay" in special_tags or "cosplayer" in special_tags:
-            # Jika ada #hot sekaligus #cosplay/#cosplayer: Cosplay/Hot.
             special_folder = os.path.join(BASE_DIR, "Cosplay")
             if "hot" in special_tags:
                 special_folder = os.path.join(special_folder, "Hot")
+        # 3) Tag tunggal berikutnya mengikuti urutan ini:
+        #    #hot -> Hot, #tiktok -> TikTok, #genshinimpact -> Genshin Impact, #meme -> Meme.
         elif "hot" in special_tags:
             special_folder = os.path.join(BASE_DIR, "Hot")
         elif "tiktok" in special_tags:
             special_folder = os.path.join(BASE_DIR, "TikTok")
         elif "genshinimpact" in special_tags:
             special_folder = os.path.join(BASE_DIR, "Genshin Impact")
+        elif "meme" in special_tags:
+            special_folder = os.path.join(BASE_DIR, "Meme")
 
     if special_folder:
         os.makedirs(special_folder, exist_ok=True)
