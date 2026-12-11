@@ -261,20 +261,51 @@ File yang terkena hard bypass akan langsung diarahkan ke folder tujuan tanpa mas
 
 ### #️⃣ Hashtag
 
-File yang mengandung `#` akan langsung masuk ke:
+Hashtag diproses berdasarkan kategori yang dikenali script. **Hashtag khusus** akan diarahkan ke subfolder masing-masing, sedangkan hashtag umum yang tidak cocok dengan kategori khusus tetap masuk ke `Lainnya/`.
 
-```text
-Lainnya/
-```
+#### Hashtag khusus
+
+Kategori yang dikenali:
+
+- `#funfact` → `Lainnya/Fun Fact/`
+- `#cosplay` atau `#cosplayer` → `Lainnya/Cosplay/`
+- `#tiktok` → `Lainnya/TikTok/`
+- `#douyin` → `Lainnya/Douyin/`
+- `#vtuber` → `Lainnya/Vtuber/`
+- `#hot` → `Lainnya/Hot/`
+- `#genshinimpact` → `Lainnya/Genshin Impact/`
+- `#meme` → `Lainnya/Meme/`
+
+Kombinasi kategori tertentu memiliki folder khusus:
+
+| Hashtag | Tujuan |
+|---|---|
+| `#tiktok #hot` | `Lainnya/TikTok/Hot/` |
+| `#douyin #hot` | `Lainnya/Douyin/Hot/` |
+| `#vtuber #hot` | `Lainnya/Vtuber/Hot/` |
+| `#cosplay #hot` atau `#cosplayer #hot` | `Lainnya/Cosplay/Hot/` |
+
+#### Prioritas #funfact
+
+Jika `#funfact` muncul bersama hashtag kategori lain, `Fun Fact` menjadi folder induk. Kategori lainnya ditempatkan sebagai subfolder.
 
 Contoh:
 
-```text
-Video #tiktok #viral.mp4
-→ Lainnya/Video #tiktok #viral.mp4
-```
+| Hashtag | Tujuan |
+|---|---|
+| `#funfact` | `Lainnya/Fun Fact/` |
+| `#funfact #tiktok` | `Lainnya/Fun Fact/TikTok/` |
+| `#funfact #tiktok #hot` | `Lainnya/Fun Fact/TikTok/Hot/` |
+| `#funfact #douyin #hot` | `Lainnya/Fun Fact/Douyin/Hot/` |
+| `#funfact #vtuber` | `Lainnya/Fun Fact/Vtuber/` |
+| `#funfact #vtuber #hot` | `Lainnya/Fun Fact/Vtuber/Hot/` |
+| `#funfact #cosplay #hot` | `Lainnya/Fun Fact/Cosplay/Hot/` |
+| `#funfact #genshinimpact` | `Lainnya/Fun Fact/Genshin Impact/` |
+| `#funfact #meme` | `Lainnya/Fun Fact/Meme/` |
 
-Nama file tetap dipertahankan.
+Jika tidak ada hashtag khusus yang dikenali, file dengan hashtag tetap diarahkan ke `Lainnya/` seperti sebelumnya.
+
+Nama file tetap dipertahankan; proses ini hanya mengatur lokasi file.
 
 ---
 
@@ -289,6 +320,25 @@ Jika terdeteksi:
 ```
 
 Nama file tetap dipertahankan.
+
+---
+
+### 📱 WhatsApp Video
+
+File yang namanya diawali dengan `WhatsApp Video` (tidak membedakan huruf besar/kecil) dipisahkan ke:
+
+```text
+Lainnya/WhatsApp Video/
+```
+
+Contoh:
+
+```text
+WhatsApp Video 2026-05-02 at 20.15.08.mp4
+→ Lainnya/WhatsApp Video/WhatsApp Video 2026-05-02 at 20.15.08.mp4
+```
+
+Nama file dipertahankan. Kategori ini diproses sebelum bypass hashtag umum dan filter berikutnya.
 
 ---
 
@@ -385,6 +435,12 @@ Real/
 Real/Cosplay/
 English/
 Lainnya/
+Lainnya/WhatsApp Video/
+Lainnya/Fun Fact/
+Lainnya/Cosplay/
+Lainnya/TikTok/
+Lainnya/Douyin/
+Lainnya/Vtuber/
 _DUPLICATE/
 _DUPLICATE/Large/
 Log/
@@ -399,7 +455,10 @@ Routing utama:
 | File dengan code valid | `Real/` |
 | File cosplay | `Real/Cosplay/` |
 | English subtitle | `English/` |
-| Hashtag | `Lainnya/` |
+| Hashtag umum / tidak dikenal | `Lainnya/` |
+| Hashtag khusus | Subfolder kategori di dalam `Lainnya/` |
+| `#funfact` + kategori lain | `Lainnya/Fun Fact/<kategori>/` |
+| WhatsApp Video | `Lainnya/WhatsApp Video/` |
 | Emoji / symbol | `Lainnya/` |
 | Social downloader | `Lainnya/` |
 | Non-NekoPoi tanpa config/code | `Lainnya/` |
@@ -532,7 +591,7 @@ Log/
 
 Setiap sesi mendapatkan nama log berdasarkan timestamp sehingga log dari eksekusi sebelumnya tidak tertimpa.
 
-Log juga mencatat ringkasan hasil sesi, termasuk jumlah rename, file yang sudah rapi, title kosong, author baru, file `Real`, `Lainnya`, duplicate, file yang tetap, English, dan Cosplay.
+Log juga mencatat ringkasan hasil sesi, termasuk jumlah rename, file yang sudah rapi, title kosong, author baru, file `Real`, `Lainnya`, duplicate, file yang tetap, English, Cosplay, hashtag khusus, dan WhatsApp Video.
 
 ---
 
@@ -650,17 +709,49 @@ Tidak dilakukan rename normal.
 
 ---
 
-### Hashtag
+### Hashtag khusus
 
 ```text
-Video #tiktok #viral.mp4
+Video #tiktok #hot.mp4
 ```
 
 Hasil:
 
 ```text
 Lainnya/
-└── Video #tiktok #viral.mp4
+└── TikTok/
+    └── Hot/
+        └── Video #tiktok #hot.mp4
+```
+
+Jika disertai `#funfact`, Fun Fact menjadi folder induk:
+
+```text
+Video #funfact #vtuber #hot.mp4
+```
+
+Hasil:
+
+```text
+Lainnya/
+└── Fun Fact/
+    └── Vtuber/
+        └── Hot/
+            └── Video #funfact #vtuber #hot.mp4
+```
+
+### WhatsApp Video
+
+```text
+WhatsApp Video 2026-05-02 at 20.15.08.mp4
+```
+
+Hasil:
+
+```text
+Lainnya/
+└── WhatsApp Video/
+    └── WhatsApp Video 2026-05-02 at 20.15.08.mp4
 ```
 
 ---
