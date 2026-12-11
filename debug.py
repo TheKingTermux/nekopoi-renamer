@@ -30,6 +30,8 @@ class C:
     TAG_FUNFACT = "\033[38;5;46m"       # hijau terang
     TAG_TIKTOK_HOT = "\033[38;5;33m"    # biru tua untuk kombinasi
     TAG_DOUYIN_HOT = "\033[38;5;214m"   # kuning-oranye untuk kombinasi
+    TAG_VTUBER = "\033[38;5;165m"       # ungu untuk VTuber
+    TAG_VTUBER_HOT = "\033[38;5;177m"   # ungu muda untuk VTuber + Hot
 
     # Palet khusus FILTER NON-HASHTAG: sengaja berbeda dari warna TAG_* di atas.
     FILTER_HASHTAG = "\033[38;5;244m"   # hashtag umum
@@ -44,6 +46,7 @@ class C:
     FILTER_DUPLICATE = "\033[38;5;220m" # duplikat biasa
     FILTER_MOVED = "\033[38;5;118m"     # dipindah ke Real
     FILTER_AUTHOR = "\033[38;5;112m"    # author baru
+    FILTER_WHATSAPP = "\033[38;5;87m"   # WhatsApp Video
 
     # Warna terang yang sebelumnya sudah digunakan skrip.
     RED = "\033[91m"
@@ -198,7 +201,8 @@ if os.path.exists(COSPLAY_FILE):
             for line in f
             if line.strip() and not line.strip().startswith("#")
         }
-                
+
+
 # ==============================
 # STATS
 # ==============================
@@ -214,6 +218,7 @@ author_count = 0
 english_count = 0
 cosplay_count = 0
 special_tag_count = 0
+whatsapp_video_count = 0
 
 # ==============================
 # CLEANING FUNCTIONS
@@ -657,8 +662,9 @@ dup_folder = os.path.join(BASE_DIR, "_DUPLICATE")
 dup_large_folder = os.path.join(dup_folder, "Large")
 lainnya_folder = os.path.join(BASE_DIR, "Lainnya")
 english_folder = os.path.join(BASE_DIR, "English")
+whatsapp_video_folder = os.path.join(lainnya_folder, "WhatsApp Video")
 
-for folder in [real_folder, cosplay_folder, dup_folder, dup_large_folder, lainnya_folder, english_folder]:
+for folder in [real_folder, cosplay_folder, dup_folder, dup_large_folder, lainnya_folder, english_folder, whatsapp_video_folder]:
     os.makedirs(folder, exist_ok=True)
     
 LARGE_DUP_SIZE = 150 * 1024 * 1024  # 150 MB
@@ -733,7 +739,7 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|genshinimpact|meme|funfact)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|meme|funfact)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
@@ -741,24 +747,65 @@ for file in os.listdir(BASE_DIR):
     special_folder = None
     special_color = C.TAG_FUNFACT
     if special_tags:
-        # URUTAN PRIORITAS: aturan kombinasi lebih dulu, lalu kategori tunggal.
+        # PRIORITAS TERTINGGI: #funfact selalu menjadi folder induk.
+        # Jika ada tag kategori lain, tag itu menjadi subfolder di dalam Fun Fact.
+        if "funfact" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "Fun Fact")
+            special_color = C.TAG_FUNFACT
+            if "cosplay" in special_tags or "cosplayer" in special_tags:
+                special_folder = os.path.join(special_folder, "Cosplay")
+                special_color = C.TAG_COSPLAY
+                if "hot" in special_tags:
+                    special_folder = os.path.join(special_folder, "Hot")
+            elif "tiktok" in special_tags and "hot" in special_tags:
+                special_folder = os.path.join(special_folder, "TikTok", "Hot")
+                special_color = C.TAG_TIKTOK_HOT
+            elif "douyin" in special_tags and "hot" in special_tags:
+                special_folder = os.path.join(special_folder, "Douyin", "Hot")
+                special_color = C.TAG_DOUYIN_HOT
+            elif "vtuber" in special_tags and "hot" in special_tags:
+                special_folder = os.path.join(special_folder, "Vtuber", "Hot")
+                special_color = C.TAG_VTUBER_HOT
+            elif "hot" in special_tags:
+                special_folder = os.path.join(special_folder, "Hot")
+                special_color = C.TAG_HOT
+            elif "tiktok" in special_tags:
+                special_folder = os.path.join(special_folder, "TikTok")
+                special_color = C.TAG_TIKTOK
+            elif "douyin" in special_tags:
+                special_folder = os.path.join(special_folder, "Douyin")
+                special_color = C.TAG_DOUYIN
+            elif "vtuber" in special_tags:
+                special_folder = os.path.join(special_folder, "Vtuber")
+                special_color = C.TAG_VTUBER
+            elif "genshinimpact" in special_tags:
+                special_folder = os.path.join(special_folder, "Genshin Impact")
+                special_color = C.TAG_GENSHIN
+            elif "meme" in special_tags:
+                special_folder = os.path.join(special_folder, "Meme")
+                special_color = C.TAG_MEME
+        # Setelah itu, periksa kombinasi khusus sebelum tag tunggal.
         # 1) #tiktok + #hot -> TikTok/Hot.
-        if "tiktok" in special_tags and "hot" in special_tags:
+        elif "tiktok" in special_tags and "hot" in special_tags:
             special_folder = os.path.join(lainnya_folder, "TikTok", "Hot")
             special_color = C.TAG_TIKTOK_HOT
         # 2) #douyin + #hot -> Douyin/Hot.
         elif "douyin" in special_tags and "hot" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Douyin", "Hot")
             special_color = C.TAG_DOUYIN_HOT
-        # 3) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
+        # 3) #vtuber + #hot -> Vtuber/Hot.
+        elif "vtuber" in special_tags and "hot" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "Vtuber", "Hot")
+            special_color = C.TAG_VTUBER_HOT
+        # 4) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
         elif "cosplay" in special_tags or "cosplayer" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Cosplay")
             special_color = C.TAG_COSPLAY
             if "hot" in special_tags:
                 special_folder = os.path.join(special_folder, "Hot")
-        # 4) Tag tunggal berikutnya mengikuti urutan ini:
+        # 5) Tag tunggal berikutnya mengikuti urutan ini:
         #    #hot -> Hot, #tiktok -> TikTok, #douyin -> Douyin,
-        #    #genshinimpact -> Genshin Impact, #meme -> Meme, #funfact -> Fun Fact.
+        #    #vtuber -> Vtuber, #genshinimpact -> Genshin Impact, #meme -> Meme.
         elif "hot" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Hot")
             special_color = C.TAG_HOT
@@ -768,15 +815,15 @@ for file in os.listdir(BASE_DIR):
         elif "douyin" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Douyin")
             special_color = C.TAG_DOUYIN
+        elif "vtuber" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "Vtuber")
+            special_color = C.TAG_VTUBER
         elif "genshinimpact" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Genshin Impact")
             special_color = C.TAG_GENSHIN
         elif "meme" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Meme")
             special_color = C.TAG_MEME
-        elif "funfact" in special_tags:
-            special_folder = os.path.join(lainnya_folder, "Fun Fact")
-            special_color = C.TAG_FUNFACT
 
     if special_folder:
         os.makedirs(special_folder, exist_ok=True)
@@ -785,6 +832,18 @@ for file in os.listdir(BASE_DIR):
         print(f"{special_color}[HASHTAG KHUSUS]{C.RESET} {file} -> {relative_folder}/")
         write_log(f"[HASHTAG KHUSUS] {file} -> {relative_folder}/")
         special_tag_count += 1
+
+        if not DRY_RUN:
+            safe_move(old_path, destination)
+        continue
+
+    # File yang diawali "WhatsApp Video" (contoh: WhatsApp Video 2026-05-02 at 20.15.08.mp4)
+    # dipisahkan ke folder WhatsApp Video sebelum bypass hashtag umum dan filter lain.
+    if re.match(r"(?i)^WhatsApp Video(?:\s|$)", file):
+        destination = os.path.join(whatsapp_video_folder, file)
+        print(f"{C.FILTER_WHATSAPP}[WHATSAPP VIDEO]{C.RESET} {file} -> Lainnya/WhatsApp Video/")
+        write_log(f"[WHATSAPP VIDEO] {file} -> Lainnya/WhatsApp Video/")
+        whatsapp_video_count += 1
 
         if not DRY_RUN:
             safe_move(old_path, destination)
@@ -969,6 +1028,7 @@ write_log(f"TETAP        : {tetap_count}")
 write_log(f"ENGLISH      : {english_count}")
 write_log(f"COSPLAY      : {cosplay_count}")
 write_log(f"HASHTAG KHUSUS: {special_tag_count}")
+write_log(f"WHATSAPP VIDEO: {whatsapp_video_count}")
 write_log("=" * 60)
 
 # ==============================
@@ -1002,4 +1062,5 @@ print(f"{C.BLUE}• Tetap{C.RESET}        : {tetap_count}")
 print(f"{C.GREEN}• English{C.RESET}      : {english_count}")
 print(f"{C.MAGENTA}• Cosplay{C.RESET}      : {cosplay_count}")
 print(f"{C.MAGENTA}• Hashtag khusus{C.RESET}: {special_tag_count}")
+print(f"{C.FILTER_WHATSAPP}• WhatsApp Video{C.RESET}: {whatsapp_video_count}")
 print("=================================")
