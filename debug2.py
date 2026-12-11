@@ -28,6 +28,7 @@ class C:
     TAG_GENSHIN = "\033[38;5;39m"       # biru
     TAG_MEME = "\033[38;5;226m"         # kuning
     TAG_FUNFACT = "\033[38;5;46m"       # hijau terang
+    TAG_FUNFACT_HOT = "\033[38;5;48m"   # teal untuk Fun Fact + Hot
     TAG_TIKTOK_HOT = "\033[38;5;33m"    # biru tua untuk kombinasi
     TAG_DOUYIN_HOT = "\033[38;5;214m"   # kuning-oranye untuk kombinasi
     TAG_VTUBER = "\033[38;5;165m"       # ungu untuk VTuber
@@ -200,7 +201,8 @@ if os.path.exists(COSPLAY_FILE):
             for line in f
             if line.strip() and not line.strip().startswith("#")
         }
-                
+
+
 # ==============================
 # STATS
 # ==============================
@@ -754,15 +756,19 @@ for file in os.listdir(BASE_DIR):
             special_color = C.TAG_DOUYIN_HOT
         # 3) #vtuber + #hot -> Vtuber/Hot.
         elif "vtuber" in special_tags and "hot" in special_tags:
-            special_folder = os.path.join(lainnya_folder, "VTuber", "Hot")
+            special_folder = os.path.join(lainnya_folder, "Vtuber", "Hot")
             special_color = C.TAG_VTUBER_HOT
-        # 4) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
+        # 4) #funfact + #hot -> Fun Fact/Hot.
+        elif "funfact" in special_tags and "hot" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "Fun Fact", "Hot")
+            special_color = C.TAG_FUNFACT_HOT
+        # 5) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
         elif "cosplay" in special_tags or "cosplayer" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Cosplay")
             special_color = C.TAG_COSPLAY
             if "hot" in special_tags:
                 special_folder = os.path.join(special_folder, "Hot")
-        # 5) Tag tunggal berikutnya mengikuti urutan ini:
+        # 6) Tag tunggal berikutnya mengikuti urutan ini:
         #    #hot -> Hot, #tiktok -> TikTok, #douyin -> Douyin,
         #    #vtuber -> Vtuber, #genshinimpact -> Genshin Impact,
         #    #meme -> Meme, #funfact -> Fun Fact.
@@ -776,7 +782,7 @@ for file in os.listdir(BASE_DIR):
             special_folder = os.path.join(lainnya_folder, "Douyin")
             special_color = C.TAG_DOUYIN
         elif "vtuber" in special_tags:
-            special_folder = os.path.join(lainnya_folder, "VTuber")
+            special_folder = os.path.join(lainnya_folder, "Vtuber")
             special_color = C.TAG_VTUBER
         elif "genshinimpact" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Genshin Impact")
