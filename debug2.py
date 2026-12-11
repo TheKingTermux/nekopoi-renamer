@@ -20,12 +20,36 @@ TITLE_REGISTRY = "judul.txt"
 
 # ANSI color codes untuk output yang lebih menarik dan mudah dibaca di terminal, terutama untuk membedakan antara berbagai jenis pesan seperti error, warning, info, dll. Ini akan membantu meningkatkan pengalaman pengguna saat menjalankan script ini di terminal, dengan memberikan visual cues yang jelas untuk setiap jenis pesan yang muncul.
 class C:
+    # Palet khusus HASHTAG: setiap kategori (termasuk kombinasi) punya warna sendiri.
+    TAG_HOT = "\033[38;5;196m"          # merah terang
+    TAG_COSPLAY = "\033[38;5;201m"      # pink-magenta
+    TAG_TIKTOK = "\033[38;5;45m"       # turquoise
+    TAG_DOUYIN = "\033[38;5;208m"       # oranye
+    TAG_GENSHIN = "\033[38;5;39m"       # biru
+    TAG_MEME = "\033[38;5;226m"         # kuning
+    TAG_FUNFACT = "\033[38;5;46m"       # hijau terang
+    TAG_TIKTOK_HOT = "\033[38;5;33m"    # biru tua untuk kombinasi
+    TAG_DOUYIN_HOT = "\033[38;5;214m"   # kuning-oranye untuk kombinasi
+
+    # Palet khusus FILTER NON-HASHTAG: sengaja berbeda dari warna TAG_* di atas.
+    FILTER_HASHTAG = "\033[38;5;244m"   # hashtag umum
+    FILTER_EMOJI = "\033[38;5;255m"     # emoji
+    FILTER_DOWNLOADER = "\033[38;5;129m"# downloader
+    FILTER_ENGLISH = "\033[38;5;81m"    # subtitle Inggris
+    FILTER_COSPLAY = "\033[38;5;175m"   # deteksi cosplay dari cosplay.txt
+    FILTER_NON_NEKOPOI = "\033[38;5;160m"# non-Nekopoi
+    FILTER_TITLE_NULL = "\033[38;5;166m"# judul kosong
+    FILTER_RENAMED = "\033[38;5;75m"    # rename
+    FILTER_LARGE_DUP = "\033[38;5;99m"   # duplikat besar
+    FILTER_DUPLICATE = "\033[38;5;220m" # duplikat biasa
+    FILTER_MOVED = "\033[38;5;118m"     # dipindah ke Real
+    FILTER_AUTHOR = "\033[38;5;112m"    # author baru
+
+    # Warna terang yang sebelumnya sudah digunakan skrip.
     RED = "\033[91m"
     GREEN = "\033[92m"
     YELLOW = "\033[93m"
     BLUE = "\033[94m"
-    CYAN = "\033[96m"
-    PINK = "\033[95m"
     MAGENTA = "\033[95m"
     RESET = "\033[0m"
     
@@ -348,7 +372,7 @@ def extract_studio(name):
 
             # Auto-add ke author.txt kalau belum ada di list, supaya nanti bisa dikenali sebagai studio yang valid di file-file berikutnya tanpa harus restart script. Ini akan membantu memperkaya database author.txt secara otomatis berdasarkan temuan di filename, tanpa harus repot-repot edit manual setiap kali nemu studio baru yang valid.
             if by_studio_lower not in author_list:
-                print(f"{C.GREEN}[AUTO-ADD AUTHOR]{C.RESET} {by_studio} → tidak ada di author.txt")
+                print(f"{C.FILTER_AUTHOR}[AUTO-ADD AUTHOR]{C.RESET} {by_studio} → tidak ada di author.txt")
                 write_log(f"[AUTO-ADD AUTHOR] {by_studio} → tidak ada di author.txt")
 
                 if not DRY_RUN:
@@ -709,44 +733,56 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|genshinimpact|meme)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|genshinimpact|meme|funfact)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
 
     special_folder = None
+    special_color = C.TAG_FUNFACT
     if special_tags:
         # URUTAN PRIORITAS: aturan kombinasi lebih dulu, lalu kategori tunggal.
         # 1) #tiktok + #hot -> TikTok/Hot.
         if "tiktok" in special_tags and "hot" in special_tags:
-            special_folder = os.path.join(BASE_DIR, "TikTok", "Hot")
+            special_folder = os.path.join(lainnya_folder, "TikTok", "Hot")
+            special_color = C.TAG_TIKTOK_HOT
         # 2) #douyin + #hot -> Douyin/Hot.
         elif "douyin" in special_tags and "hot" in special_tags:
-            special_folder = os.path.join(BASE_DIR, "Douyin", "Hot")
+            special_folder = os.path.join(lainnya_folder, "Douyin", "Hot")
+            special_color = C.TAG_DOUYIN_HOT
         # 3) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
         elif "cosplay" in special_tags or "cosplayer" in special_tags:
-            special_folder = os.path.join(BASE_DIR, "Cosplay")
+            special_folder = os.path.join(lainnya_folder, "Cosplay")
+            special_color = C.TAG_COSPLAY
             if "hot" in special_tags:
                 special_folder = os.path.join(special_folder, "Hot")
         # 4) Tag tunggal berikutnya mengikuti urutan ini:
         #    #hot -> Hot, #tiktok -> TikTok, #douyin -> Douyin,
-        #    #genshinimpact -> Genshin Impact, #meme -> Meme.
+        #    #genshinimpact -> Genshin Impact, #meme -> Meme, #funfact -> Fun Fact.
         elif "hot" in special_tags:
-            special_folder = os.path.join(BASE_DIR, "Hot")
+            special_folder = os.path.join(lainnya_folder, "Hot")
+            special_color = C.TAG_HOT
         elif "tiktok" in special_tags:
-            special_folder = os.path.join(BASE_DIR, "TikTok")
+            special_folder = os.path.join(lainnya_folder, "TikTok")
+            special_color = C.TAG_TIKTOK
         elif "douyin" in special_tags:
-            special_folder = os.path.join(BASE_DIR, "Douyin")
+            special_folder = os.path.join(lainnya_folder, "Douyin")
+            special_color = C.TAG_DOUYIN
         elif "genshinimpact" in special_tags:
-            special_folder = os.path.join(BASE_DIR, "Genshin Impact")
+            special_folder = os.path.join(lainnya_folder, "Genshin Impact")
+            special_color = C.TAG_GENSHIN
         elif "meme" in special_tags:
-            special_folder = os.path.join(BASE_DIR, "Meme")
+            special_folder = os.path.join(lainnya_folder, "Meme")
+            special_color = C.TAG_MEME
+        elif "funfact" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "Fun Fact")
+            special_color = C.TAG_FUNFACT
 
     if special_folder:
         os.makedirs(special_folder, exist_ok=True)
         destination = os.path.join(special_folder, file)
         relative_folder = os.path.relpath(special_folder, BASE_DIR)
-        print(f"{C.MAGENTA}[HASHTAG KHUSUS]{C.RESET} {file} -> {relative_folder}/")
+        print(f"{special_color}[HASHTAG KHUSUS]{C.RESET} {file} -> {relative_folder}/")
         write_log(f"[HASHTAG KHUSUS] {file} -> {relative_folder}/")
         special_tag_count += 1
 
@@ -759,7 +795,7 @@ for file in os.listdir(BASE_DIR):
     # ==============================
     if has_hashtag:
         destination = os.path.join(lainnya_folder, file)
-        print(f"{C.RED}[HASHTAG]{C.RESET} {file} -> Lainnya/")
+        print(f"{C.FILTER_HASHTAG}[HASHTAG]{C.RESET} {file} -> Lainnya/")
         write_log(f"[HASHTAG] {file} -> Lainnya/")
         lainnya_count += 1
 
@@ -772,7 +808,7 @@ for file in os.listdir(BASE_DIR):
     # ==============================
     if has_emoji:
         destination = os.path.join(lainnya_folder, file)
-        print(f"{C.RED}[EMOJI]{C.RESET} {file} -> Lainnya/")
+        print(f"{C.FILTER_EMOJI}[EMOJI]{C.RESET} {file} -> Lainnya/")
         write_log(f"[EMOJI] {file} -> Lainnya/")
         lainnya_count += 1
 
@@ -785,7 +821,7 @@ for file in os.listdir(BASE_DIR):
     # ==============================
     if is_downloader:
         destination = os.path.join(lainnya_folder, file)
-        print(f"{C.RED}[DOWNLOADER]{C.RESET} {file} -> Lainnya/")
+        print(f"{C.FILTER_DOWNLOADER}[DOWNLOADER]{C.RESET} {file} -> Lainnya/")
         write_log(f"[DOWNLOADER] {file} -> Lainnya/")
         lainnya_count += 1
 
@@ -798,7 +834,7 @@ for file in os.listdir(BASE_DIR):
     # ==============================
     if is_english:
         destination = os.path.join(english_folder, file)
-        print(f"{C.GREEN}[ENGLISH]{C.RESET} {file} -> English/")
+        print(f"{C.FILTER_ENGLISH}[ENGLISH]{C.RESET} {file} -> English/")
         write_log(f"[ENGLISH] {file} -> English/")
         english_count += 1
         
@@ -811,7 +847,7 @@ for file in os.listdir(BASE_DIR):
     # ==============================
     if is_cosplay:
         destination = os.path.join(cosplay_folder, file)
-        print(f"{C.MAGENTA}[COSPLAY]{C.RESET} {file} -> Real/Cosplay/")
+        print(f"{C.FILTER_COSPLAY}[COSPLAY]{C.RESET} {file} -> Real/Cosplay/")
         write_log(f"[COSPLAY] {file} -> Real/Cosplay/")
         cosplay_count += 1
 
@@ -824,7 +860,7 @@ for file in os.listdir(BASE_DIR):
     # ==============================
     if not temp_config and not is_adult and not is_cosplay:
         destination = os.path.join(lainnya_folder, file)
-        print(f"{C.RED}[NON-NEKOPOI]{C.RESET} {file} -> Lainnya/")
+        print(f"{C.FILTER_NON_NEKOPOI}[NON-NEKOPOI]{C.RESET} {file} -> Lainnya/")
         write_log(f"[NON-NEKOPOI] {file} -> Lainnya/")
         lainnya_count += 1
 
@@ -846,7 +882,7 @@ for file in os.listdir(BASE_DIR):
     # Kalau title kosong setelah di-clean, anggap ini sebagai kasus khusus yang perlu ditangani, karena biasanya ini menunjukkan kalau file tersebut gak punya informasi yang cukup untuk dijadikan title yang valid, dan kita bisa langsung bypass atau tandai dengan cara tertentu supaya gak masuk ke proses selanjutnya yang mungkin malah bikin kacau. Ini akan membantu memastikan kalau ada file yang gak punya title yang valid, bisa langsung dikenali dan ditangani dengan cara yang sesuai, tanpa harus dipaksakan masuk ke proses normal yang mungkin gak cocok untuk kasus-kasus seperti ini.
     name_only = os.path.splitext(new_name)[0].strip()
     if not name_only:
-        print(f"{C.RED}[TITLE NULL]{C.RESET} {file}")
+        print(f"{C.FILTER_TITLE_NULL}[TITLE NULL]{C.RESET} {file}")
         write_log(f"[TITLE NULL] {file}")
         title_null_count += 1
         continue
@@ -856,7 +892,7 @@ for file in os.listdir(BASE_DIR):
 
     # === RENAME ===
     if new_name != file:
-        print(f"{C.GREEN}[RENAMED]{C.RESET} {file} -> {new_name}")
+        print(f"{C.FILTER_RENAMED}[RENAMED]{C.RESET} {file} -> {new_name}")
         write_log(f"[RENAMED] {file} -> {new_name}")
         renamed_count += 1
         
@@ -879,14 +915,14 @@ for file in os.listdir(BASE_DIR):
         if file_size >= LARGE_DUP_SIZE:
             # Duplikat sebesar atau lebih besar dari ambang batas diarahkan ke Large.
             destination = os.path.join(dup_large_folder, new_name)
-            print(f"{C.PINK}[LARGE DUPLICATE]{C.RESET} {new_name} -> _DUPLICATE/Large/")
+            print(f"{C.FILTER_LARGE_DUP}[LARGE DUPLICATE]{C.RESET} {new_name} -> _DUPLICATE/Large/")
             write_log(f"[LARGE DUPLICATE] {new_name} -> _DUPLICATE/Large/")
             # Tambahkan satu ke jumlah duplikat yang ditemukan.
             duplicate_move_count += 1
         else:
             # Duplikat yang lebih kecil dari ambang masuk ke _DUPLICATE biasa.
             destination = os.path.join(dup_folder, new_name)
-            print(f"{C.YELLOW}[DUPLICATE]{C.RESET} {new_name} -> _DUPLICATE/")
+            print(f"{C.FILTER_DUPLICATE}[DUPLICATE]{C.RESET} {new_name} -> _DUPLICATE/")
             write_log(f"[DUPLICATE] {new_name} -> _DUPLICATE/")
             duplicate_move_count += 1
             
@@ -898,7 +934,7 @@ for file in os.listdir(BASE_DIR):
     elif code:
         # Jika bukan duplikat tetapi kode video berhasil dikenali, masukkan ke Real/.
         destination = os.path.join(real_folder, new_name)
-        print(f"{C.CYAN}[MOVED]{C.RESET} {new_name} -> Real/")
+        print(f"{C.FILTER_MOVED}[MOVED]{C.RESET} {new_name} -> Real/")
         write_log(f"[MOVED] {new_name} -> Real/")
         # Perbarui jumlah file yang dikategorikan sebagai Real.
         real_count += 1
