@@ -709,7 +709,7 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|genshinimpact|meme)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|genshinimpact|meme)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
@@ -720,17 +720,23 @@ for file in os.listdir(BASE_DIR):
         # 1) #tiktok + #hot -> TikTok/Hot.
         if "tiktok" in special_tags and "hot" in special_tags:
             special_folder = os.path.join(BASE_DIR, "TikTok", "Hot")
-        # 2) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
+        # 2) #douyin + #hot -> Douyin/Hot.
+        elif "douyin" in special_tags and "hot" in special_tags:
+            special_folder = os.path.join(BASE_DIR, "Douyin", "Hot")
+        # 3) #cosplay/#cosplayer (+ #hot) -> Cosplay atau Cosplay/Hot.
         elif "cosplay" in special_tags or "cosplayer" in special_tags:
             special_folder = os.path.join(BASE_DIR, "Cosplay")
             if "hot" in special_tags:
                 special_folder = os.path.join(special_folder, "Hot")
-        # 3) Tag tunggal berikutnya mengikuti urutan ini:
-        #    #hot -> Hot, #tiktok -> TikTok, #genshinimpact -> Genshin Impact, #meme -> Meme.
+        # 4) Tag tunggal berikutnya mengikuti urutan ini:
+        #    #hot -> Hot, #tiktok -> TikTok, #douyin -> Douyin,
+        #    #genshinimpact -> Genshin Impact, #meme -> Meme.
         elif "hot" in special_tags:
             special_folder = os.path.join(BASE_DIR, "Hot")
         elif "tiktok" in special_tags:
             special_folder = os.path.join(BASE_DIR, "TikTok")
+        elif "douyin" in special_tags:
+            special_folder = os.path.join(BASE_DIR, "Douyin")
         elif "genshinimpact" in special_tags:
             special_folder = os.path.join(BASE_DIR, "Genshin Impact")
         elif "meme" in special_tags:
