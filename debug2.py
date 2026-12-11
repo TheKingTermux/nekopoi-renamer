@@ -716,7 +716,10 @@ for file in os.listdir(BASE_DIR):
 
     special_folder = None
     if special_tags:
-        if "cosplay" in special_tags or "cosplayer" in special_tags:
+        if "tiktok" in special_tags and "hot" in special_tags:
+            # Kombinasi #tiktok dan #hot masuk ke subfolder TikTok/Hot.
+            special_folder = os.path.join(BASE_DIR, "TikTok", "Hot")
+        elif "cosplay" in special_tags or "cosplayer" in special_tags:
             # Jika ada #hot sekaligus #cosplay/#cosplayer: Cosplay/Hot.
             special_folder = os.path.join(BASE_DIR, "Cosplay")
             if "hot" in special_tags:
