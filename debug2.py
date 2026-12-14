@@ -32,6 +32,8 @@ class C:
     TAG_DOUYIN_HOT = "\033[38;5;214m"   # kuning-oranye untuk kombinasi
     TAG_VTUBER = "\033[38;5;165m"       # ungu untuk VTuber
     TAG_VTUBER_HOT = "\033[38;5;177m"   # ungu muda untuk VTuber + Hot
+    TAG_TUTORIAL = "\033[38;5;123m"     # biru muda untuk Tutorial
+    TAG_MMD = "\033[38;5;141m"          # lavender untuk MMD
 
     # Palet khusus FILTER NON-HASHTAG: sengaja berbeda dari warna TAG_* di atas.
     FILTER_HASHTAG = "\033[38;5;244m"   # hashtag umum
@@ -739,7 +741,7 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|meme|funfact)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|meme|funfact|tutorial|mmd)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
@@ -784,6 +786,12 @@ for file in os.listdir(BASE_DIR):
             elif "meme" in special_tags:
                 special_folder = os.path.join(special_folder, "Meme")
                 special_color = C.TAG_MEME
+            elif "tutorial" in special_tags:
+                special_folder = os.path.join(special_folder, "Tutorial")
+                special_color = C.TAG_TUTORIAL
+            elif "mmd" in special_tags:
+                special_folder = os.path.join(special_folder, "MMD")
+                special_color = C.TAG_MMD
         # Setelah itu, periksa kombinasi khusus sebelum tag tunggal.
         # 1) #tiktok + #hot -> TikTok/Hot.
         elif "tiktok" in special_tags and "hot" in special_tags:
@@ -824,6 +832,12 @@ for file in os.listdir(BASE_DIR):
         elif "meme" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Meme")
             special_color = C.TAG_MEME
+        elif "tutorial" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "Tutorial")
+            special_color = C.TAG_TUTORIAL
+        elif "mmd" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "MMD")
+            special_color = C.TAG_MMD
 
     if special_folder:
         os.makedirs(special_folder, exist_ok=True)
