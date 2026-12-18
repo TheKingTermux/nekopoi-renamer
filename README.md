@@ -291,7 +291,7 @@ Kombinasi kategori tertentu memiliki folder khusus:
 
 #### Prioritas #funfact
 
-Jika `#funfact` muncul bersama hashtag kategori lain, `Fun Fact` menjadi folder induk. Kategori lainnya ditempatkan sebagai subfolder.
+Jika `#funfact` muncul bersama hashtag kategori yang didukung oleh aturan kombinasi di bawah, `Fun Fact` menjadi folder induk dan kategori tersebut ditempatkan sebagai subfolder. Hashtag yang belum memiliki aturan kombinasi khusus tidak otomatis dibuatkan subfolder.
 
 Contoh:
 
