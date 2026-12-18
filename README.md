@@ -333,7 +333,8 @@ Contoh:
 | `#funfact #vtuber` | `Lainnya/Fun Fact/Vtuber/` |
 | `#funfact #vtuber #hot` | `Lainnya/Fun Fact/Vtuber/Hot/` |
 | `#funfact #cosplay #hot` | `Lainnya/Fun Fact/Cosplay/Hot/` |
-| `#funfact #genshinimpact` | `Lainnya/Fun Fact/Game/Genshin Impact/` |\n| `#funfact #wuwa` | `Lainnya/Fun Fact/Game/Wuthering Waves/` |
+| `#funfact #genshinimpact` | `Lainnya/Fun Fact/Game/Genshin Impact/` |
+| `#funfact #wuwa` | `Lainnya/Fun Fact/Game/Wuthering Waves/` |
 | `#funfact #meme` | `Lainnya/Fun Fact/Meme/` |
 
 > **Catatan:** kategori `Tutorial`, `MMD`, `Anime`, dan `Komik` sudah dikenali sebagai kategori tunggal, tetapi belum memiliki aturan subfolder khusus di dalam `Fun Fact`. Kategori game sudah memiliki aturan khusus dan masuk ke `Fun Fact/Game/<Nama Game>/`.
