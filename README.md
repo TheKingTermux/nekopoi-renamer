@@ -274,11 +274,7 @@ Kategori yang dikenali:
 - `#vtuber` → `Lainnya/Vtuber/`
 - `#hot` → `Lainnya/Hot/`
 - `#genshinimpact` → `Lainnya/Genshin Impact/`
-- `#meme` → `Lainnya/Meme/
-Lainnya/Tutorial/
-Lainnya/MMD/
-Lainnya/Anime/
-Lainnya/Komik/`
+- `#meme` → `Lainnya/Meme/`
 - `#tutorial` → `Lainnya/Tutorial/`
 - `#mmd` → `Lainnya/MMD/`
 - `#hentai` atau `#anime` → `Lainnya/Anime/`
