@@ -273,8 +273,41 @@ Kategori yang dikenali:
 - `#douyin` → `Lainnya/Douyin/`
 - `#vtuber` → `Lainnya/Vtuber/`
 - `#hot` → `Lainnya/Hot/`
-- `#genshinimpact` → `Lainnya/Genshin Impact/`
+- Hashtag game → `Lainnya/Game/<Nama Game>/` (daftar lengkap di tabel berikut).
 - `#meme` → `Lainnya/Meme/`
+- `#tutorial` → `Lainnya/Tutorial/`
+- `#mmd` → `Lainnya/MMD/`
+- `#hentai` atau `#anime` → `Lainnya/Anime/`
+- `#doujin`, `#manga`, `#manwha`, atau `#manhwa` → `Lainnya/Komik/`
+
+#### Game Tags
+
+Hashtag game dikelompokkan ke dalam folder `Lainnya/Game/`. Beberapa game menerima alias hashtag agar variasi penulisan tetap masuk ke folder yang sama.
+
+| Hashtag | Folder tujuan |
+|---|---|
+| `#genshinimpact` | `Lainnya/Game/Genshin Impact/` |
+| `#zzzero` | `Lainnya/Game/Zenless Zone Zero/` |
+| `#wutheringwaves` atau `#wuwa` | `Lainnya/Game/Wuthering Waves/` |
+| `#bluearchive` | `Lainnya/Game/Blue Archive/` |
+| `#hsr` atau `#honkaistarrail` | `Lainnya/Game/Honkai Star Rail/` |
+| `#arknightsendfield` atau `#endfield` | `Lainnya/Game/Arknights Endfield/` |
+| `#arknights` | `Lainnya/Game/Arknights/` |
+| `#azurlane` | `Lainnya/Game/Azur Lane/` |
+| `#nikke` | `Lainnya/Game/Goddess of Victory NIKKE/` |
+| `#reverse1999` | `Lainnya/Game/Reverse 1999/` |
+| `#pgr` atau `#punishinggrayraven` | `Lainnya/Game/Punishing Gray Raven/` |
+| `#girlsfrontline2` atau `#gfl2` | `Lainnya/Game/Girls Frontline 2/` |
+| `#infinitynikki` | `Lainnya/Game/Infinity Nikki/` |
+| `#duetnightabyss` | `Lainnya/Game/Duet Night Abyss/` |
+| `#nte` atau `#nevernesstoeverness` | `Lainnya/Game/Neverness to Everness/` |
+| `#browndust2` | `Lainnya/Game/Brown Dust 2/` |
+| `#snowbreak` | `Lainnya/Game/Snowbreak/` |
+| `#limbuscompany` | `Lainnya/Game/Limbus Company/` |
+| `#pathtonowhere` | `Lainnya/Game/Path to Nowhere/` |
+| `#umamusume` | `Lainnya/Game/Umamusume/` |
+
+Game tag diproses sebagai kategori hashtag khusus. Jika beberapa hashtag game terdeteksi dalam satu filename, script memilih satu berdasarkan urutan prioritas internalnya; file tidak diduplikasi ke beberapa folder.
 
 Kombinasi kategori tertentu memiliki folder khusus:
 
@@ -287,7 +320,7 @@ Kombinasi kategori tertentu memiliki folder khusus:
 
 #### Prioritas #funfact
 
-Jika `#funfact` muncul bersama hashtag kategori lain, `Fun Fact` menjadi folder induk. Kategori lainnya ditempatkan sebagai subfolder.
+Jika `#funfact` muncul bersama hashtag kategori yang didukung oleh aturan kombinasi di bawah, `Fun Fact` menjadi folder induk dan kategori tersebut ditempatkan sebagai subfolder. Hashtag yang belum memiliki aturan kombinasi khusus tidak otomatis dibuatkan subfolder.
 
 Contoh:
 
@@ -300,8 +333,11 @@ Contoh:
 | `#funfact #vtuber` | `Lainnya/Fun Fact/Vtuber/` |
 | `#funfact #vtuber #hot` | `Lainnya/Fun Fact/Vtuber/Hot/` |
 | `#funfact #cosplay #hot` | `Lainnya/Fun Fact/Cosplay/Hot/` |
-| `#funfact #genshinimpact` | `Lainnya/Fun Fact/Genshin Impact/` |
+| `#funfact #genshinimpact` | `Lainnya/Fun Fact/Game/Genshin Impact/` |
+| `#funfact #wuwa` | `Lainnya/Fun Fact/Game/Wuthering Waves/` |
 | `#funfact #meme` | `Lainnya/Fun Fact/Meme/` |
+
+> **Catatan:** kategori `Tutorial`, `MMD`, `Anime`, dan `Komik` sudah dikenali sebagai kategori tunggal, tetapi belum memiliki aturan subfolder khusus di dalam `Fun Fact`. Kategori game sudah memiliki aturan khusus dan masuk ke `Fun Fact/Game/<Nama Game>/`.
 
 Jika tidak ada hashtag khusus yang dikenali, file dengan hashtag tetap diarahkan ke `Lainnya/` seperti sebelumnya.
 
@@ -441,6 +477,10 @@ Lainnya/Cosplay/
 Lainnya/TikTok/
 Lainnya/Douyin/
 Lainnya/Vtuber/
+Lainnya/Tutorial/
+Lainnya/MMD/
+Lainnya/Anime/
+Lainnya/Komik/
 _DUPLICATE/
 _DUPLICATE/Large/
 Log/
@@ -456,16 +496,16 @@ Routing utama:
 | File cosplay | `Real/Cosplay/` |
 | English subtitle | `English/` |
 | Hashtag umum / tidak dikenal | `Lainnya/` |
-| Hashtag khusus | Subfolder kategori di dalam `Lainnya/` |
-| `#funfact` + kategori lain | `Lainnya/Fun Fact/<kategori>/` |
+| Hashtag khusus | Subfolder kategori di dalam `Lainnya/` (termasuk `Lainnya/Game/<Nama Game>/`) |
+| `#funfact` + kategori yang didukung | `Lainnya/Fun Fact/<kategori>/` (game: `Game/<Nama Game>/`) |
 | WhatsApp Video | `Lainnya/WhatsApp Video/` |
 | Emoji / symbol | `Lainnya/` |
 | Social downloader | `Lainnya/` |
 | Non-NekoPoi tanpa config/code | `Lainnya/` |
 | Duplicate | `_DUPLICATE/` |
-| Duplicate berukuran besar | `_DUPLICATE/Large/` |
+| Duplicate berukuran besar (≥ 150 MiB) | `_DUPLICATE/Large/` |
 
-Folder yang belum ada akan dibuat otomatis oleh script, termasuk folder log.
+Folder yang belum ada akan dibuat otomatis oleh script, termasuk folder log. Folder kategori hashtag seperti `Tutorial`, `MMD`, `Anime`, dan `Komik` dibuat ketika ada file yang cocok.
 
 ---
 
@@ -497,13 +537,13 @@ Duplicate dengan ukuran file besar dipisahkan lagi ke:
 _DUPLICATE/Large/
 ```
 
-Threshold ukuran dikontrol oleh konfigurasi:
+Ambang batas saat ini ditetapkan langsung di script:
 
 ```python
-LARGE_DUP_SIZE
+LARGE_DUP_SIZE = 150 * 1024 * 1024  # 150 MiB
 ```
 
-Dengan demikian duplicate biasa dan duplicate berukuran besar tidak tercampur dalam satu folder.
+File duplicate dengan ukuran **150 MiB atau lebih** masuk ke `Large/`; sisanya masuk ke folder `_DUPLICATE/` biasa.
 
 ---
 
@@ -543,11 +583,14 @@ Registry title yang telah diproses.
 
 # 🔄 DRY RUN & Log
 
-Script menyediakan dua mode operasi berdasarkan nilai:
+Script utama dan script preview menggunakan nilai `DRY_RUN` yang berbeda:
 
-```python
-DRY_RUN = True
-```
+| Script | Nilai default | Perilaku |
+|---|---:|---|
+| `debug.py` (Main / Stable) | `False` | Rename dan memindahkan file sungguhan. |
+| `debug2.py` (Debug Only) | `True` | Simulasi; tidak mengubah file atau registry. |
+
+**PENTING:** `debug.py` sekarang menggunakan `DRY_RUN = False` secara default. Artinya, menjalankannya langsung akan melakukan rename/move sungguhan. Gunakan opsi **Debug Only (`debug2.py`)** terlebih dahulu untuk memeriksa hasil, atau ubah `DRY_RUN = True` pada script utama sebelum pengujian.
 
 ### 🐛 DRY RUN — Debug Log
 
@@ -617,10 +660,11 @@ File utama repository:
 
 ```text
 nekopoi-renamer/
-├── cleaner.py
-├── cleaner.bat
-├── debug.py
-├── debug.ps1
+├── debug.py              # Main / Stable script (DRY_RUN = False)
+├── debug2.py             # Debug Only / Preview (DRY_RUN = True)
+├── cleaner.py            # Legacy cleaner (deprecated)
+├── cleaner.bat           # Windows launcher and menu
+├── debug.ps1             # Legacy PowerShell script (deprecated)
 ├── author.txt
 ├── keyword.txt
 ├── cosplay.txt
@@ -628,7 +672,7 @@ nekopoi-renamer/
 └── README.md
 ```
 
-`debug.py` dan `debug.ps1` merupakan **file utama repository**, bukan folder atau file log troubleshooting.
+`debug.py` adalah script utama (Stable), sedangkan `debug2.py` adalah script preview (Debug Only). `cleaner.py` dan `debug.ps1` merupakan versi lama yang sudah deprecated.
 
 Log runtime dibuat otomatis di folder kerja saat script dijalankan:
 
@@ -645,21 +689,21 @@ Log/
 1. Letakkan script dan file konfigurasi pada folder kerja yang sesuai.
 2. Isi `author.txt`, `keyword.txt`, dan `cosplay.txt` bila diperlukan.
 3. Pastikan video yang ingin diproses berada pada folder kerja script.
-4. Jalankan dengan:
+4. Jalankan `cleaner.bat`, lalu pilih **2 — Python (Debug Only Script)** untuk melihat simulasi terlebih dahulu. `debug2.py` menggunakan `DRY_RUN = True`; hasil log masuk ke `Log/Debug/`.
+5. Jika hasil sudah sesuai, kembali ke menu dan pilih **1 — Python (Main Script)** untuk menjalankan proses sebenarnya. `debug.py` menggunakan `DRY_RUN = False` secara default, sehingga rename dan pemindahan file akan langsung dilakukan. Log masuk ke `Log/Stable/`.
 
-```python
-DRY_RUN = True
-```
+Menu launcher lainnya:
 
-untuk melihat simulasi terlebih dahulu. Hasil log akan masuk ke `Log/Debug/`.
+| Pilihan | Fungsi |
+|---|---|
+| `1` | Menjalankan Main / Stable (`debug.py`). |
+| `2` | Menjalankan Debug Only / Preview (`debug2.py`). |
+| `3` | Menjalankan `cleaner.py` (deprecated). |
+| `4` | Menjalankan `debug.ps1` (deprecated). |
+| `5` | Keluar. |
+| `6` | Memeriksa / memasang Python jika belum tersedia. |
 
-5. Jika hasil sudah sesuai, ubah menjadi:
-
-```python
-DRY_RUN = False
-```
-
-6. Jalankan kembali script untuk melakukan rename dan move sebenarnya. Hasil log akan masuk ke `Log/Stable/`.
+`cleaner.bat` juga memeriksa dan memasang dependency `colorama` jika belum tersedia.
 
 ---
 
@@ -738,6 +782,21 @@ Lainnya/
     └── Vtuber/
         └── Hot/
             └── Video #funfact #vtuber #hot.mp4
+```
+
+### Game
+
+```text
+Video #wuwa.mp4
+```
+
+Hasil:
+
+```text
+Lainnya/
+└── Game/
+    └── Wuthering Waves/
+        └── Video #wuwa.mp4
 ```
 
 ### WhatsApp Video
@@ -823,6 +882,10 @@ DRY_RUN = False
 # ⚠️ Catatan Penting
 
 Script ini bekerja berdasarkan pola filename. Tidak ada parser isi video untuk menentukan isi sebenarnya.
+
+- Menu **Debug Only** menjalankan `debug2.py` dengan `DRY_RUN = True` secara default.
+- Menu **Main Script** menjalankan `debug.py` dengan `DRY_RUN = False` secara default. Opsi ini langsung melakukan perubahan file.
+- `cleaner.py` dan `debug.ps1` sudah berstatus deprecated dan tidak direkomendasikan untuk penggunaan normal.
 
 Karena itu:
 
