@@ -451,6 +451,10 @@ Lainnya/Cosplay/
 Lainnya/TikTok/
 Lainnya/Douyin/
 Lainnya/Vtuber/
+Lainnya/Tutorial/
+Lainnya/MMD/
+Lainnya/Anime/
+Lainnya/Komik/
 _DUPLICATE/
 _DUPLICATE/Large/
 Log/
@@ -642,7 +646,7 @@ nekopoi-renamer/
 └── README.md
 ```
 
-`debug.py` dan `debug.ps1` merupakan **file utama repository**, bukan folder atau file log troubleshooting.
+`debug.py` adalah script utama (Stable), sedangkan `debug2.py` adalah script preview (Debug Only). `cleaner.py` dan `debug.ps1` merupakan versi lama yang sudah deprecated.
 
 Log runtime dibuat otomatis di folder kerja saat script dijalankan:
 
@@ -659,21 +663,21 @@ Log/
 1. Letakkan script dan file konfigurasi pada folder kerja yang sesuai.
 2. Isi `author.txt`, `keyword.txt`, dan `cosplay.txt` bila diperlukan.
 3. Pastikan video yang ingin diproses berada pada folder kerja script.
-4. Jalankan dengan:
+4. Jalankan `cleaner.bat`, lalu pilih **2 — Python (Debug Only Script)** untuk melihat simulasi terlebih dahulu. `debug2.py` menggunakan `DRY_RUN = True`; hasil log masuk ke `Log/Debug/`.
+5. Jika hasil sudah sesuai, kembali ke menu dan pilih **1 — Python (Main Script)** untuk menjalankan proses sebenarnya. `debug.py` menggunakan `DRY_RUN = False` secara default, sehingga rename dan pemindahan file akan langsung dilakukan. Log masuk ke `Log/Stable/`.
 
-```python
-DRY_RUN = True
-```
+Menu launcher lainnya:
 
-untuk melihat simulasi terlebih dahulu. Hasil log akan masuk ke `Log/Debug/`.
+| Pilihan | Fungsi |
+|---|---|
+| `1` | Menjalankan Main / Stable (`debug.py`). |
+| `2` | Menjalankan Debug Only / Preview (`debug2.py`). |
+| `3` | Menjalankan `cleaner.py` (deprecated). |
+| `4` | Menjalankan `debug.ps1` (deprecated). |
+| `5` | Keluar. |
+| `6` | Memeriksa / memasang Python jika belum tersedia. |
 
-5. Jika hasil sudah sesuai, ubah menjadi:
-
-```python
-DRY_RUN = False
-```
-
-6. Jalankan kembali script untuk melakukan rename dan move sebenarnya. Hasil log akan masuk ke `Log/Stable/`.
+`cleaner.bat` juga memeriksa dan memasang dependency `colorama` jika belum tersedia.
 
 ---
 
