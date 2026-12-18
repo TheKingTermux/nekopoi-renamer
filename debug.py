@@ -25,7 +25,6 @@ class C:
     TAG_COSPLAY = "\033[38;5;201m"      # pink-magenta
     TAG_TIKTOK = "\033[38;5;45m"       # turquoise
     TAG_DOUYIN = "\033[38;5;208m"       # oranye
-    TAG_GENSHIN = "\033[38;5;39m"       # biru
     TAG_MEME = "\033[38;5;226m"         # kuning
     TAG_FUNFACT = "\033[38;5;46m"       # hijau terang
     TAG_TIKTOK_HOT = "\033[38;5;33m"    # biru tua untuk kombinasi
@@ -34,8 +33,9 @@ class C:
     TAG_VTUBER_HOT = "\033[38;5;177m"   # ungu muda untuk VTuber + Hot
     TAG_TUTORIAL = "\033[38;5;123m"     # biru muda untuk Tutorial
     TAG_MMD = "\033[38;5;141m"          # lavender untuk MMD
-    TAG_ANIME = "\033[38;5;207m"        # pink muda untuk Anime
-    TAG_KOMIK = "\033[38;5;180m"        # peach untuk Komik
+    TAG_ANIME = "\033[38;5;207m"        # pink muda khusus kategori Anime
+    TAG_KOMIK = "\033[38;5;180m"        # peach khusus kategori Komik
+    TAG_GAME = "\033[38;5;112m"         # hijau limau khusus kategori Game
 
     # Palet khusus FILTER NON-HASHTAG: sengaja berbeda dari warna TAG_* di atas.
     FILTER_HASHTAG = "\033[38;5;244m"   # hashtag umum
@@ -62,6 +62,7 @@ class C:
     
 # Ubah ke True kalau mau test tanpa rename/move, Ubah ke False kalau mau langsung rename/move
 DRY_RUN = False
+
 # Daftar keyword NTR yang akan dideteksi di filename, termasuk variasi dan sinonimnya, supaya bisa langsung ditangkap sebagai indikasi NTR dan ditambahkan prefix "NTR" di title. Ini akan membantu memastikan kalau ada file dengan tema NTR, bisa langsung dikenali dan diproses dengan benar.
 NTR_KEYWORDS = [
     "ntr", "netorare", "netori", "netorase", "cheating", "cuckold", "cuck", "affair", "cuckolded", "cucked", "cuckolding", "cuckoldry", "adultery", "infidelity", "betrayal", "unfaithful", "side piece", "stolen wife", "wife sharing", "partner sharing", "stolen", "sharing", "shared", "nettori", "nettorare", "nettorase", "istri orang", "suami orang", "pasangan orang", "selingkuh", "selingkuhan", "perselingkuhan", "tidak setia", "pihak ketiga", "istri dicuri", "berbagi istri", "berbagi pasangan", "berselingkuh"
@@ -742,10 +743,39 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|meme|funfact|tutorial|mmd|hentai|anime|doujin|manga|manwha|manhwa)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|zzzero|wutheringwaves|wuwa|bluearchive|hsr|honkaistarrail|arknightsendfield|endfield|arknights|azurlane|nikke|reverse1999|pgr|punishinggrayraven|girlsfrontline2|gfl2|infinitynikki|duetnightabyss|nte|nevernesstoeverness|browndust2|snowbreak|limbuscompany|pathtonowhere|umamusume|meme|funfact|tutorial|mmd|hentai|anime|doujin|manga|manwha|manhwa)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
+
+    # Tag-tag game alternatif dipetakan ke satu nama folder game yang konsisten.
+    game_tag_folders = {
+        "genshinimpact": "Genshin Impact",
+        "zzzero": "Zenless Zone Zero",
+        "wutheringwaves": "Wuthering Waves", "wuwa": "Wuthering Waves",
+        "bluearchive": "Blue Archive",
+        "hsr": "Honkai Star Rail", "honkaistarrail": "Honkai Star Rail",
+        "arknightsendfield": "Arknights Endfield", "endfield": "Arknights Endfield",
+        "arknights": "Arknights",
+        "azurlane": "Azur Lane", "nikke": "Goddess of Victory NIKKE",
+        "reverse1999": "Reverse 1999",
+        "pgr": "Punishing Gray Raven", "punishinggrayraven": "Punishing Gray Raven",
+        "girlsfrontline2": "Girls Frontline 2", "gfl2": "Girls Frontline 2",
+        "infinitynikki": "Infinity Nikki", "duetnightabyss": "Duet Night Abyss",
+        "nte": "Neverness to Everness", "nevernesstoeverness": "Neverness to Everness",
+        "browndust2": "Brown Dust 2", "snowbreak": "Snowbreak",
+        "limbuscompany": "Limbus Company", "pathtonowhere": "Path to Nowhere",
+        "umamusume": "Umamusume",
+    }
+    # Prioritaskan nama tag yang lebih spesifik jika beberapa tag game muncul sekaligus.
+    selected_game_tag = next((tag for tag in (
+        "arknightsendfield", "endfield", "genshinimpact", "zzzero",
+        "wutheringwaves", "wuwa", "bluearchive", "hsr", "honkaistarrail",
+        "arknights", "azurlane", "nikke", "reverse1999", "pgr",
+        "punishinggrayraven", "girlsfrontline2", "gfl2", "infinitynikki",
+        "duetnightabyss", "nte", "nevernesstoeverness", "browndust2",
+        "snowbreak", "limbuscompany", "pathtonowhere", "umamusume"
+    ) if tag in special_tags), None)
 
     special_folder = None
     special_color = C.TAG_FUNFACT
@@ -781,9 +811,9 @@ for file in os.listdir(BASE_DIR):
             elif "vtuber" in special_tags:
                 special_folder = os.path.join(special_folder, "Vtuber")
                 special_color = C.TAG_VTUBER
-            elif "genshinimpact" in special_tags:
-                special_folder = os.path.join(special_folder, "Genshin Impact")
-                special_color = C.TAG_GENSHIN
+            elif selected_game_tag:
+                special_folder = os.path.join(special_folder, "Game", game_tag_folders[selected_game_tag])
+                special_color = C.TAG_GAME
             elif "meme" in special_tags:
                 special_folder = os.path.join(special_folder, "Meme")
                 special_color = C.TAG_MEME
@@ -820,7 +850,8 @@ for file in os.listdir(BASE_DIR):
                 special_folder = os.path.join(special_folder, "Hot")
         # 5) Tag tunggal berikutnya mengikuti urutan ini:
         #    #hot -> Hot, #tiktok -> TikTok, #douyin -> Douyin,
-        #    #vtuber -> Vtuber, #genshinimpact -> Genshin Impact, #meme -> Meme.
+        #    #vtuber -> Vtuber, #genshinimpact/#zzzero/#wuwa -> Game,
+        #    #meme -> Meme.
         elif "hot" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Hot")
             special_color = C.TAG_HOT
@@ -833,9 +864,9 @@ for file in os.listdir(BASE_DIR):
         elif "vtuber" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Vtuber")
             special_color = C.TAG_VTUBER
-        elif "genshinimpact" in special_tags:
-            special_folder = os.path.join(lainnya_folder, "Genshin Impact")
-            special_color = C.TAG_GENSHIN
+        elif selected_game_tag:
+            special_folder = os.path.join(lainnya_folder, "Game", game_tag_folders[selected_game_tag])
+            special_color = C.TAG_GAME
         elif "meme" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Meme")
             special_color = C.TAG_MEME
