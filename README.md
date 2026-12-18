@@ -274,7 +274,15 @@ Kategori yang dikenali:
 - `#vtuber` → `Lainnya/Vtuber/`
 - `#hot` → `Lainnya/Hot/`
 - `#genshinimpact` → `Lainnya/Genshin Impact/`
-- `#meme` → `Lainnya/Meme/`
+- `#meme` → `Lainnya/Meme/
+Lainnya/Tutorial/
+Lainnya/MMD/
+Lainnya/Anime/
+Lainnya/Komik/`
+- `#tutorial` → `Lainnya/Tutorial/`
+- `#mmd` → `Lainnya/MMD/`
+- `#hentai` atau `#anime` → `Lainnya/Anime/`
+- `#doujin`, `#manga`, `#manwha`, atau `#manhwa` → `Lainnya/Komik/`
 
 Kombinasi kategori tertentu memiliki folder khusus:
 
@@ -302,6 +310,8 @@ Contoh:
 | `#funfact #cosplay #hot` | `Lainnya/Fun Fact/Cosplay/Hot/` |
 | `#funfact #genshinimpact` | `Lainnya/Fun Fact/Genshin Impact/` |
 | `#funfact #meme` | `Lainnya/Fun Fact/Meme/` |
+
+> **Catatan:** `#tutorial`, `#mmd`, `#hentai`, `#anime`, `#doujin`, `#manga`, `#manwha`, dan `#manhwa` sudah dikenali sebagai kategori tunggal. Namun, belum semua kategori baru tersebut memiliki aturan subfolder khusus ketika digabungkan dengan `#funfact`; kombinasi seperti itu mengikuti prioritas routing yang benar-benar tersedia di script.
 
 Jika tidak ada hashtag khusus yang dikenali, file dengan hashtag tetap diarahkan ke `Lainnya/` seperti sebelumnya.
 
@@ -463,9 +473,9 @@ Routing utama:
 | Social downloader | `Lainnya/` |
 | Non-NekoPoi tanpa config/code | `Lainnya/` |
 | Duplicate | `_DUPLICATE/` |
-| Duplicate berukuran besar | `_DUPLICATE/Large/` |
+| Duplicate berukuran besar (≥ 150 MiB) | `_DUPLICATE/Large/` |
 
-Folder yang belum ada akan dibuat otomatis oleh script, termasuk folder log.
+Folder yang belum ada akan dibuat otomatis oleh script, termasuk folder log. Folder kategori hashtag seperti `Tutorial`, `MMD`, `Anime`, dan `Komik` dibuat ketika ada file yang cocok.
 
 ---
 
@@ -497,13 +507,13 @@ Duplicate dengan ukuran file besar dipisahkan lagi ke:
 _DUPLICATE/Large/
 ```
 
-Threshold ukuran dikontrol oleh konfigurasi:
+Ambang batas saat ini ditetapkan langsung di script:
 
 ```python
-LARGE_DUP_SIZE
+LARGE_DUP_SIZE = 150 * 1024 * 1024  # 150 MiB
 ```
 
-Dengan demikian duplicate biasa dan duplicate berukuran besar tidak tercampur dalam satu folder.
+File duplicate dengan ukuran **150 MiB atau lebih** masuk ke `Large/`; sisanya masuk ke folder `_DUPLICATE/` biasa.
 
 ---
 
@@ -543,11 +553,14 @@ Registry title yang telah diproses.
 
 # 🔄 DRY RUN & Log
 
-Script menyediakan dua mode operasi berdasarkan nilai:
+Script utama dan script preview menggunakan nilai `DRY_RUN` yang berbeda:
 
-```python
-DRY_RUN = True
-```
+| Script | Nilai default | Perilaku |
+|---|---:|---|
+| `debug.py` (Main / Stable) | `False` | Rename dan memindahkan file sungguhan. |
+| `debug2.py` (Debug Only) | `True` | Simulasi; tidak mengubah file atau registry. |
+
+**PENTING:** `debug.py` sekarang menggunakan `DRY_RUN = False` secara default. Artinya, menjalankannya langsung akan melakukan rename/move sungguhan. Gunakan opsi **Debug Only (`debug2.py`)** terlebih dahulu untuk memeriksa hasil, atau ubah `DRY_RUN = True` pada script utama sebelum pengujian.
 
 ### 🐛 DRY RUN — Debug Log
 
@@ -617,10 +630,11 @@ File utama repository:
 
 ```text
 nekopoi-renamer/
-├── cleaner.py
-├── cleaner.bat
-├── debug.py
-├── debug.ps1
+├── debug.py              # Main / Stable script (DRY_RUN = False)
+├── debug2.py             # Debug Only / Preview (DRY_RUN = True)
+├── cleaner.py            # Legacy cleaner (deprecated)
+├── cleaner.bat           # Windows launcher and menu
+├── debug.ps1             # Legacy PowerShell script (deprecated)
 ├── author.txt
 ├── keyword.txt
 ├── cosplay.txt
@@ -823,6 +837,10 @@ DRY_RUN = False
 # ⚠️ Catatan Penting
 
 Script ini bekerja berdasarkan pola filename. Tidak ada parser isi video untuk menentukan isi sebenarnya.
+
+- Menu **Debug Only** menjalankan `debug2.py` dengan `DRY_RUN = True` secara default.
+- Menu **Main Script** menjalankan `debug.py` dengan `DRY_RUN = False` secara default. Opsi ini langsung melakukan perubahan file.
+- `cleaner.py` dan `debug.ps1` sudah berstatus deprecated dan tidak direkomendasikan untuk penggunaan normal.
 
 Karena itu:
 
