@@ -34,6 +34,8 @@ class C:
     TAG_VTUBER_HOT = "\033[38;5;177m"   # ungu muda untuk VTuber + Hot
     TAG_TUTORIAL = "\033[38;5;123m"     # biru muda untuk Tutorial
     TAG_MMD = "\033[38;5;141m"          # lavender untuk MMD
+    TAG_ANIME = "\033[38;5;207m"        # pink muda untuk Anime
+    TAG_KOMIK = "\033[38;5;180m"        # peach untuk Komik
 
     # Palet khusus FILTER NON-HASHTAG: sengaja berbeda dari warna TAG_* di atas.
     FILTER_HASHTAG = "\033[38;5;244m"   # hashtag umum
@@ -60,7 +62,6 @@ class C:
     
 # Ubah ke True kalau mau test tanpa rename/move, Ubah ke False kalau mau langsung rename/move
 DRY_RUN = False
-
 # Daftar keyword NTR yang akan dideteksi di filename, termasuk variasi dan sinonimnya, supaya bisa langsung ditangkap sebagai indikasi NTR dan ditambahkan prefix "NTR" di title. Ini akan membantu memastikan kalau ada file dengan tema NTR, bisa langsung dikenali dan diproses dengan benar.
 NTR_KEYWORDS = [
     "ntr", "netorare", "netori", "netorase", "cheating", "cuckold", "cuck", "affair", "cuckolded", "cucked", "cuckolding", "cuckoldry", "adultery", "infidelity", "betrayal", "unfaithful", "side piece", "stolen wife", "wife sharing", "partner sharing", "stolen", "sharing", "shared", "nettori", "nettorare", "nettorase", "istri orang", "suami orang", "pasangan orang", "selingkuh", "selingkuhan", "perselingkuhan", "tidak setia", "pihak ketiga", "istri dicuri", "berbagi istri", "berbagi pasangan", "berselingkuh"
@@ -741,7 +742,7 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|meme|funfact|tutorial|mmd)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|meme|funfact|tutorial|mmd|hentai|anime|doujin|manga|manwha|manhwa)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
@@ -792,6 +793,12 @@ for file in os.listdir(BASE_DIR):
             elif "mmd" in special_tags:
                 special_folder = os.path.join(special_folder, "MMD")
                 special_color = C.TAG_MMD
+            elif "hentai" in special_tags or "anime" in special_tags:
+                special_folder = os.path.join(special_folder, "Anime")
+                special_color = C.TAG_ANIME
+            elif any(tag in special_tags for tag in ("doujin", "manga", "manwha", "manhwa")):
+                special_folder = os.path.join(special_folder, "Komik")
+                special_color = C.TAG_KOMIK
         # Setelah itu, periksa kombinasi khusus sebelum tag tunggal.
         # 1) #tiktok + #hot -> TikTok/Hot.
         elif "tiktok" in special_tags and "hot" in special_tags:
@@ -838,6 +845,12 @@ for file in os.listdir(BASE_DIR):
         elif "mmd" in special_tags:
             special_folder = os.path.join(lainnya_folder, "MMD")
             special_color = C.TAG_MMD
+        elif "hentai" in special_tags or "anime" in special_tags:
+            special_folder = os.path.join(lainnya_folder, "Anime")
+            special_color = C.TAG_ANIME
+        elif any(tag in special_tags for tag in ("doujin", "manga", "manwha", "manhwa")):
+            special_folder = os.path.join(lainnya_folder, "Komik")
+            special_color = C.TAG_KOMIK
 
     if special_folder:
         os.makedirs(special_folder, exist_ok=True)
