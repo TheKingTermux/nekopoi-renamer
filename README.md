@@ -273,12 +273,41 @@ Kategori yang dikenali:
 - `#douyin` → `Lainnya/Douyin/`
 - `#vtuber` → `Lainnya/Vtuber/`
 - `#hot` → `Lainnya/Hot/`
-- `#genshinimpact` → `Lainnya/Genshin Impact/`
+- Hashtag game → `Lainnya/Game/<Nama Game>/` (daftar lengkap di tabel berikut).
 - `#meme` → `Lainnya/Meme/`
 - `#tutorial` → `Lainnya/Tutorial/`
 - `#mmd` → `Lainnya/MMD/`
 - `#hentai` atau `#anime` → `Lainnya/Anime/`
 - `#doujin`, `#manga`, `#manwha`, atau `#manhwa` → `Lainnya/Komik/`
+
+#### Game Tags
+
+Hashtag game dikelompokkan ke dalam folder `Lainnya/Game/`. Beberapa game menerima alias hashtag agar variasi penulisan tetap masuk ke folder yang sama.
+
+| Hashtag | Folder tujuan |
+|---|---|
+| `#genshinimpact` | `Lainnya/Game/Genshin Impact/` |
+| `#zzzero` | `Lainnya/Game/Zenless Zone Zero/` |
+| `#wutheringwaves` atau `#wuwa` | `Lainnya/Game/Wuthering Waves/` |
+| `#bluearchive` | `Lainnya/Game/Blue Archive/` |
+| `#hsr` atau `#honkaistarrail` | `Lainnya/Game/Honkai Star Rail/` |
+| `#arknightsendfield` atau `#endfield` | `Lainnya/Game/Arknights Endfield/` |
+| `#arknights` | `Lainnya/Game/Arknights/` |
+| `#azurlane` | `Lainnya/Game/Azur Lane/` |
+| `#nikke` | `Lainnya/Game/Goddess of Victory NIKKE/` |
+| `#reverse1999` | `Lainnya/Game/Reverse 1999/` |
+| `#pgr` atau `#punishinggrayraven` | `Lainnya/Game/Punishing Gray Raven/` |
+| `#girlsfrontline2` atau `#gfl2` | `Lainnya/Game/Girls Frontline 2/` |
+| `#infinitynikki` | `Lainnya/Game/Infinity Nikki/` |
+| `#duetnightabyss` | `Lainnya/Game/Duet Night Abyss/` |
+| `#nte` atau `#nevernesstoeverness` | `Lainnya/Game/Neverness to Everness/` |
+| `#browndust2` | `Lainnya/Game/Brown Dust 2/` |
+| `#snowbreak` | `Lainnya/Game/Snowbreak/` |
+| `#limbuscompany` | `Lainnya/Game/Limbus Company/` |
+| `#pathtonowhere` | `Lainnya/Game/Path to Nowhere/` |
+| `#umamusume` | `Lainnya/Game/Umamusume/` |
+
+Game tag diproses sebagai kategori hashtag khusus. Jika beberapa hashtag game terdeteksi dalam satu filename, script memilih satu berdasarkan urutan prioritas internalnya; file tidak diduplikasi ke beberapa folder.
 
 Kombinasi kategori tertentu memiliki folder khusus:
 
@@ -304,10 +333,10 @@ Contoh:
 | `#funfact #vtuber` | `Lainnya/Fun Fact/Vtuber/` |
 | `#funfact #vtuber #hot` | `Lainnya/Fun Fact/Vtuber/Hot/` |
 | `#funfact #cosplay #hot` | `Lainnya/Fun Fact/Cosplay/Hot/` |
-| `#funfact #genshinimpact` | `Lainnya/Fun Fact/Genshin Impact/` |
+| `#funfact #genshinimpact` | `Lainnya/Fun Fact/Game/Genshin Impact/` |\n| `#funfact #wuwa` | `Lainnya/Fun Fact/Game/Wuthering Waves/` |
 | `#funfact #meme` | `Lainnya/Fun Fact/Meme/` |
 
-> **Catatan:** `#tutorial`, `#mmd`, `#hentai`, `#anime`, `#doujin`, `#manga`, `#manwha`, dan `#manhwa` sudah dikenali sebagai kategori tunggal. Namun, belum semua kategori baru tersebut memiliki aturan subfolder khusus ketika digabungkan dengan `#funfact`; kombinasi seperti itu mengikuti prioritas routing yang benar-benar tersedia di script.
+> **Catatan:** kategori `Tutorial`, `MMD`, `Anime`, dan `Komik` sudah dikenali sebagai kategori tunggal, tetapi belum memiliki aturan subfolder khusus di dalam `Fun Fact`. Kategori game sudah memiliki aturan khusus dan masuk ke `Fun Fact/Game/<Nama Game>/`.
 
 Jika tidak ada hashtag khusus yang dikenali, file dengan hashtag tetap diarahkan ke `Lainnya/` seperti sebelumnya.
 
@@ -466,8 +495,8 @@ Routing utama:
 | File cosplay | `Real/Cosplay/` |
 | English subtitle | `English/` |
 | Hashtag umum / tidak dikenal | `Lainnya/` |
-| Hashtag khusus | Subfolder kategori di dalam `Lainnya/` |
-| `#funfact` + kategori lain | `Lainnya/Fun Fact/<kategori>/` |
+| Hashtag khusus | Subfolder kategori di dalam `Lainnya/` (termasuk `Lainnya/Game/<Nama Game>/`) |
+| `#funfact` + kategori yang didukung | `Lainnya/Fun Fact/<kategori>/` (game: `Game/<Nama Game>/`) |
 | WhatsApp Video | `Lainnya/WhatsApp Video/` |
 | Emoji / symbol | `Lainnya/` |
 | Social downloader | `Lainnya/` |
@@ -752,6 +781,21 @@ Lainnya/
     └── Vtuber/
         └── Hot/
             └── Video #funfact #vtuber #hot.mp4
+```
+
+### Game
+
+```text
+Video #wuwa.mp4
+```
+
+Hasil:
+
+```text
+Lainnya/
+└── Game/
+    └── Wuthering Waves/
+        └── Video #wuwa.mp4
 ```
 
 ### WhatsApp Video
