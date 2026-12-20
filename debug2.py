@@ -36,6 +36,7 @@ class C:
     TAG_ANIME = "\033[38;5;207m"        # pink muda khusus kategori Anime
     TAG_KOMIK = "\033[38;5;180m"        # peach khusus kategori Komik
     TAG_GAME = "\033[38;5;112m"         # hijau limau khusus kategori Game
+    TAG_RULE34 = "\033[38;5;203m"      # merah muda-merah untuk Rule 34
 
     # Palet khusus FILTER NON-HASHTAG: sengaja berbeda dari warna TAG_* di atas.
     FILTER_HASHTAG = "\033[38;5;244m"   # hashtag umum
@@ -223,6 +224,7 @@ english_count = 0
 cosplay_count = 0
 special_tag_count = 0
 whatsapp_video_count = 0
+rule34_count = 0
 
 # ==============================
 # CLEANING FUNCTIONS
@@ -737,13 +739,37 @@ for file in os.listdir(BASE_DIR):
     temp_code = extract_code(temp_name)
     temp_reso = extract_resolution(temp_name)
     temp_config = temp_reso or temp_code
+
+    # RULE 34: deteksi sebelum routing hashtag lain, termasuk Rule 34, Rule34,
+    # Rule_34, #rule34, dan #r34; penanda ini tidak disertakan pada nama tujuan.
+    rule34_pattern = r'(?i)(?<![a-z0-9])(?:#\s*(?:rule[\s._-]*34|r[\s._-]*34)|rule[\s._-]*34)(?![a-z0-9])'
+    if re.search(rule34_pattern, file):
+        original_stem, extension = os.path.splitext(file)
+        cleaned_stem = re.sub(rule34_pattern, ' ', original_stem)
+        cleaned_stem = re.sub(r'\s{2,}', ' ', cleaned_stem)
+        cleaned_stem = re.sub(r'(?:\s*[-_]\s*){2,}', ' - ', cleaned_stem)
+        cleaned_stem = re.sub(r'^[\s._-]+|[\s._-]+$', '', cleaned_stem).strip()
+        if not cleaned_stem:
+            cleaned_stem = "untitled"
+
+        rule34_folder = os.path.join(lainnya_folder, "Rule 34")
+        os.makedirs(rule34_folder, exist_ok=True)
+        cleaned_filename = cleaned_stem + extension
+        destination = os.path.join(rule34_folder, cleaned_filename)
+        print(f"{C.TAG_RULE34}[RULE 34]{C.RESET} {file} -> Lainnya/Rule 34/{cleaned_filename}")
+        write_log(f"[RULE 34] {file} -> Lainnya/Rule 34/{cleaned_filename}")
+        rule34_count += 1
+
+        if not DRY_RUN:
+            safe_move(old_path, destination)
+        continue
     
     # ==============================
     # PRIORITAS HASHTAG KHUSUS
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|zzzero|wutheringwaves|wuwa|bluearchive|hsr|honkaistarrail|arknightsendfield|endfield|arknights|azurlane|nikke|reverse1999|pgr|punishinggrayraven|girlsfrontline2|gfl2|infinitynikki|duetnightabyss|nte|nevernesstoeverness|browndust2|snowbreak|limbuscompany|pathtonowhere|umamusume|meme|funfact|tutorial|mmd|hentai|anime|doujin|manga|manwha|manhwa)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|genshin|zzzero|zzz|wutheringwaves|wuwa|bluearchive|hsr|honkaistarrail|arknightsendfield|endfield|arknights|azurlane|nikke|reverse1999|pgr|punishinggrayraven|girlsfrontline2|gfl2|infinitynikki|duetnightabyss|nte|nevernesstoeverness|browndust2|snowbreak|limbuscompany|pathtonowhere|umamusume|meme|funfact|tutorial|mmd|hentai|anime|doujin|manga|manwha|manhwa)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
@@ -1087,6 +1113,7 @@ write_log(f"ENGLISH      : {english_count}")
 write_log(f"COSPLAY      : {cosplay_count}")
 write_log(f"HASHTAG KHUSUS: {special_tag_count}")
 write_log(f"WHATSAPP VIDEO: {whatsapp_video_count}")
+write_log(f"RULE 34       : {rule34_count}")
 write_log("=" * 60)
 
 # ==============================
@@ -1121,4 +1148,5 @@ print(f"{C.GREEN}• English{C.RESET}      : {english_count}")
 print(f"{C.MAGENTA}• Cosplay{C.RESET}      : {cosplay_count}")
 print(f"{C.MAGENTA}• Hashtag khusus{C.RESET}: {special_tag_count}")
 print(f"{C.FILTER_WHATSAPP}• WhatsApp Video{C.RESET}: {whatsapp_video_count}")
+print(f"{C.TAG_RULE34}• Rule 34{C.RESET}     : {rule34_count}")
 print("=================================")
