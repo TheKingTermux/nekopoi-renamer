@@ -750,8 +750,8 @@ for file in os.listdir(BASE_DIR):
 
     # Tag-tag game alternatif dipetakan ke satu nama folder game yang konsisten.
     game_tag_folders = {
-        "genshinimpact": "Genshin Impact",
-        "zzzero": "Zenless Zone Zero",
+        "genshinimpact": "Genshin Impact", "genshin": "Genshin Impact",
+        "zzzero": "Zenless Zone Zero", "zzz": "Zenless Zone Zero",
         "wutheringwaves": "Wuthering Waves", "wuwa": "Wuthering Waves",
         "bluearchive": "Blue Archive",
         "hsr": "Honkai Star Rail", "honkaistarrail": "Honkai Star Rail",
@@ -769,7 +769,7 @@ for file in os.listdir(BASE_DIR):
     }
     # Prioritaskan nama tag yang lebih spesifik jika beberapa tag game muncul sekaligus.
     selected_game_tag = next((tag for tag in (
-        "arknightsendfield", "endfield", "genshinimpact", "zzzero",
+        "arknightsendfield", "endfield", "genshinimpact", "genshin", "zzzero", "zzz",
         "wutheringwaves", "wuwa", "bluearchive", "hsr", "honkaistarrail",
         "arknights", "azurlane", "nikke", "reverse1999", "pgr",
         "punishinggrayraven", "girlsfrontline2", "gfl2", "infinitynikki",
