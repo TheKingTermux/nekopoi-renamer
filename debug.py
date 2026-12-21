@@ -37,6 +37,7 @@ class C:
     TAG_KOMIK = "\033[38;5;180m"        # peach khusus kategori Komik
     TAG_GAME = "\033[38;5;112m"         # hijau limau khusus kategori Game
     TAG_RULE34 = "\033[38;5;203m"      # merah muda-merah untuk Rule 34
+    TAG_LIVEACTION = "\033[38;5;75m"   # biru terang untuk Live Action
 
     # Palet khusus FILTER NON-HASHTAG: sengaja berbeda dari warna TAG_* di atas.
     FILTER_HASHTAG = "\033[38;5;244m"   # hashtag umum
@@ -769,7 +770,7 @@ for file in os.listdir(BASE_DIR):
     # Dijalankan sebelum bypass hashtag biasa, downloader, subtitle, dan non-Nekopoi.
     # ==============================
     special_tags = set(re.findall(
-        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|genshin|zzzero|zzz|wutheringwaves|wuwa|bluearchive|hsr|honkaistarrail|arknightsendfield|endfield|arknights|azurlane|nikke|reverse1999|pgr|punishinggrayraven|girlsfrontline2|gfl2|infinitynikki|duetnightabyss|nte|nevernesstoeverness|browndust2|snowbreak|limbuscompany|pathtonowhere|umamusume|meme|funfact|tutorial|mmd|hentai|anime|doujin|manga|manwha|manhwa)(?![a-z0-9_])',
+        r'(?i)#(hot|cosplay|cosplayer|tiktok|douyin|vtuber|genshinimpact|genshin|zzzero|zzz|wutheringwaves|wuwa|bluearchive|hsr|honkaistarrail|arknightsendfield|endfield|arknights|azurlane|nikke|reverse1999|pgr|punishinggrayraven|girlsfrontline2|gfl2|infinitynikki|duetnightabyss|nte|nevernesstoeverness|browndust2|snowbreak|limbuscompany|pathtonowhere|umamusume|liveaction|meme|funfact|tutorial|mmd|hentai|anime|doujin|manga|manwha|manhwa)(?![a-z0-9_])',
         file
     ))
     special_tags = {tag.lower() for tag in special_tags}
@@ -806,9 +807,13 @@ for file in os.listdir(BASE_DIR):
     special_folder = None
     special_color = C.TAG_FUNFACT
     if special_tags:
+        # #liveaction diarahkan langsung ke kategori Real/Live Action.
+        if "liveaction" in special_tags:
+            special_folder = os.path.join(real_folder, "Live Action")
+            special_color = C.TAG_LIVEACTION
         # PRIORITAS TERTINGGI: #funfact selalu menjadi folder induk.
         # Jika ada tag kategori lain, tag itu menjadi subfolder di dalam Fun Fact.
-        if "funfact" in special_tags:
+        elif "funfact" in special_tags:
             special_folder = os.path.join(lainnya_folder, "Fun Fact")
             special_color = C.TAG_FUNFACT
             if "cosplay" in special_tags or "cosplayer" in special_tags:
